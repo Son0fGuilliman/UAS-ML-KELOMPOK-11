@@ -1,4 +1,4 @@
-"""Tahap 0 dan 1. Inventaris skema atau audit Fraud."""
+"""Inventaris skema, audit dan fitur Fraud."""
 import argparse
 import csv
 import io
@@ -178,9 +178,16 @@ def main():
     parser.add_argument("--fraud", type=Path, default=default_input("Fraud_Mahasiswa"))
     parser.add_argument("--segment", type=Path, default=default_input("Segmentasi_Mahasiswa"))
     parser.add_argument("--output", type=Path, default=BASE / "outputs" / "skema.json")
-    parser.add_argument("--audit", action="store_true", help="Audit lengkap data Fraud")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--features", action="store_true", help="Buat dan uji set A dan B Fraud")
+    parser.add_argument("--features-dir", type=Path, default=BASE / "outputs" / "features_fraud")
+    mode.add_argument("--audit", action="store_true", help="Audit lengkap data Fraud")
     parser.add_argument("--audit-dir", type=Path, default=BASE / "outputs" / "audit_fraud")
     args = parser.parse_args()
+    if args.features:
+        from features_fraud import build_features
+        build_features(args.fraud, args.features_dir)
+        return 0
     if args.audit:
         from preprocess_fraud import run_audit
         run_audit(args.fraud, args.audit_dir)

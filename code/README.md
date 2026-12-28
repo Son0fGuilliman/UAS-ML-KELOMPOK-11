@@ -1,6 +1,6 @@
 # Pemeriksaan data UAS kelompok 11
 
-Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0) serta audit dan penanganan nilai hilang Fraud (tahap 1). Tidak ada model yang dilatih pada dua tahap ini.
+Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Belum ada pelatihan model.
 
 ## Menjalankan dari awal
 
@@ -43,6 +43,45 @@ Gunakan satu jalur sesuai model. Tiap berkas pendamping berisi `event_id`, 16 si
 
 Data uji hanya diperiksa untuk integritas dan dikenai aturan yang ditentukan dari kamus serta latih. Jangan gunakan ringkasan uji untuk seleksi. Tabel hasil dan kode dibuat dengan bantuan OpenAI Codex. Pemeriksaan otomatis mencakup perbandingan hitungan Polars dan PyArrow, uji rentang serta pemeriksaan ulang semua ID, pembacaan sah, indikator dan isian setelah Parquet dibaca kembali. Peninjauan oleh anggota kelompok tetap diperlukan.
 
+## Tahap 2 — Set A, Set B dan pemeriksaan riwayat
+
+Jalankan dari root repo. Perintah ini membaca paket Fraud asli dan bisa dijalankan tanpa hasil tahap 1.
+
+```powershell
+..\.venv\Scripts\python.exe -B code\run_features.py --features
+```
+
+Baca [laporan dan kamus fitur riwayat](fitur_fraud.md). Semua hasil di `../outputs/features_fraud/` tetap lokal. Gunakan `--features-dir` untuk mengubah folder keluaran. Pastikan `status.json` memuat `"passed": true` sebelum memakai hasil. Proses membagi akun ke 16 kelompok, memproses satu kelompok penuh pada satu waktu dan mengembalikan urutan transaksi semula lewat ID. File kerja sementara dilepas setelah ekspor.
+
+| Hasil | Cara pakai |
+|---|---|
+| `A/` dan `B/` | Pilih satu set. Masing-masing berisi subfolder train, validation dan test sesuai partisi asli. Set A memiliki 96 prediktor. Set B memiliki 109 prediktor, termasuk 13 fitur riwayat baru. |
+| `metadata/` | Berkas dengan nama yang sama menyimpan event_id, waktu dan kunci entitas. Hanya latih dan validasi memuat is_fraud. |
+| `feature_sets.json` | Daftar eksplisit prediktor. Gunakan kunci A atau B untuk menghindari ID sebagai masukan model. |
+| `leakage_100.csv` | Bukti per transaksi acak dengan jumlah pemeriksaan, selisih, dan riwayat lintas periode. |
+| `status.json` | Jumlah baris, waktu, versi, hasil 1.300 perbandingan sampel dan 30 juta pemeriksaan terhadap enam agregat sumber. |
+
+Contoh membaca satu partisi dari root repo dengan Python. Saat melatih model, proses satu partisi per iterasi.
+
+```python
+import json
+from pathlib import Path
+import polars as pl
+
+root = Path("../outputs/features_fraud")
+assert json.loads((root / "status.json").read_text())["passed"]
+features = json.loads((root / "feature_sets.json").read_text())["B"]
+part = Path("train/part-001.parquet")
+batch = pl.read_parquet(root / "B" / part)
+meta = pl.read_parquet(root / "metadata" / part)
+assert batch["event_id"].equals(meta["event_id"])
+X, y = batch.select(features), meta["is_fraud"]
+```
+
+Sinyal disimpan dengan NaN untuk LightGBM. Untuk regresi logistik, isi NaN sinyal menggunakan median tahap 1 pada periode latih yang sesuai sebelum penskalaan. Pada seleksi internal median dan skala wajib dipelajari ulang hanya dari hari 1–140. Jangan masukkan 432 fitur riwayat bawaan ke Set A. Saat menilai set besar di tahap 3, hindari menambahkan ulang enam agregat sumber yang sudah identik dengan riwayat buatan.
+
+OpenAI Codex membantu pengembangan fitur, pembanding Python, uji kasus batas dan draf laporan. Pemeriksaan otomatis meliputi pembacaan ulang Parquet, kesamaan ID dan fitur dasar, riwayat referensi tanpa label, dan uji perubahan data masa depan. Tinjau hasil sebelum mencatat verifikasi pribadi di kontribusi.md.
+
 ## Pemetaan yang disetujui
 
 ### Tugas 1
@@ -78,7 +117,7 @@ Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan
 ## Urutan pengerjaan
 
 1. Audit nilai, ID, distribusi label dan -1 per kolom sudah selesai.
-2. Buat fitur transaksi dan riwayat. Uji ulang 100 transaksi acak terhadap riwayat sebelum waktunya.
+2. Set A dan B selesai. Sebanyak 100 transaksi acak telah diperiksa terhadap riwayat sebelum waktunya.
 3. Seleksi hanya dari data latih dengan pembagian internal hari 1–140 dan 141–160. Bandingkan set A, B, kecil dan besar pada validasi yang sama dengan LightGBM tetap.
 4. Rekonsiliasi jumlah pesanan, total pembayaran dan interaksi sebelum serta sesudah join.
 5. Buat RFM dan minimal 20 fitur dari tiga sumber, lalu bandingkan data berskala, PCA dan UMAP atau Factor Analysis.
