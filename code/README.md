@@ -1,0 +1,76 @@
+# Pemeriksaan data UAS kelompok 11
+
+Tahap 0 untuk bagian Habibie mencakup skema Fraud dan Segmentasi. Program belum melakukan audit nilai, membangun fitur, melatih model, atau menulis prediksi akhir.
+
+## Menjalankan dari awal
+
+Dari [folder data dosen](https://drive.google.com/drive/folders/1iy1oe_iGcjw2rQ1GBoK1_aaYVmHoM3J4), simpan `Fraud_Mahasiswa.zip` dan `Segmentasi_Mahasiswa.zip` di folder `datasets` sejajar dengan folder repo. Paket Ritel tidak diperlukan untuk tahap ini. ZIP bisa dibaca langsung. Jika folder ekstraksi dengan nama yang sama tersedia, program mengutamakan folder. Hindari menyimpan data, hasil, dan environment di Git.
+
+Jalankan PowerShell dari root repo dengan Python 3.13.0. Untuk environment yang sudah terpasang cukup jalankan baris terakhir.
+
+```powershell
+python -m venv ..\.venv
+..\.venv\Scripts\python.exe -m pip install -r code\requirements-schema.txt
+..\.venv\Scripts\python.exe -B code\run_features.py
+```
+
+Untuk lokasi lain gunakan argumen `--fraud` dan `--segment` dengan path ZIP atau folder. Uji pembaca dengan `..\.venv\Scripts\python.exe -B code\test_schema.py -v`. Uji memakai berkas sementara yang tidak masuk eksperimen.
+
+## Membaca hasil
+
+Buka `../outputs/skema.json` dan periksa daftar `kendala`. Kode keluar 2 menunjukkan masalah yang harus diperiksa. Tabel di bagian `tabel` menunjuk ke indeks dalam `skema` mulai dari nol. Daftar `berkas` berisi pemetaan untuk setiap file. Bandingkan nama dan tipe antarpartisi. Jumlah baris berasal dari metadata Parquet, belum membuktikan keunikan ID atau kecocokan jumlah setelah join.
+
+Kamus `fitur.csv` dibaca penuh. Untuk CSV lain, tipe diperkirakan dari maksimal 1.024 baris pertama. Sampel ini hanya untuk membaca skema. Kode mencatat waktu dalam detik, versi pustaka dan informasi mesin. Pemeriksaan tidak memakai pengacakan. Seed eksperimen berikutnya 42. Mesin tahap ini menggunakan Windows 11, Ryzen 7 5800HS, 16 prosesor logis dan sekitar 15,4 GiB RAM yang terbaca sistem. Versi utama Polars 2.2.0 dan PyArrow 27.0.0.
+
+## Usulan pemetaan sebelum audit
+
+### Tugas 1
+
+| Peran | Kolom atau kelompok | Penggunaan |
+|---|---|---|
+| Kunci | `event_id` | Cocokkan prediksi dan pecahkan seri berdasarkan ID terkecil. |
+| Waktu | `day`, `second` | Gunakan detik sejak hari pertama, yaitu `(day - 1) * 86400 + second`. Urutan ID tidak mewakili waktu. |
+| Entitas | `account_id`, `merchant_id`, `device_id` | Kunci agregasi, bukan besaran numerik untuk model. |
+| Target | `is_fraud` | Hanya latih dan validasi. Jangan gunakan sebagai fitur riwayat. |
+| Set A | Transaksi 20, Akun 16, Merchant 12, Perangkat dan sesi 16, Telemetri 16 | 80 fitur dasar pada saat pembayaran. |
+| Set B | A dan riwayat pelanggan | Uji pengaruh riwayat akun secara terpisah dari riwayat merchant dan perangkat. |
+| Kandidat lebih luas | 144 fitur masing-masing untuk akun, merchant dan perangkat | Periksa batas waktu sebelum menggunakan. Jangan menggandakan agregat yang setara. |
+
+Hari 1–160 untuk pelatihan, 161–180 untuk validasi dan 181–200 untuk prediksi akhir. Untuk setiap akun, gunakan waktu yang benar-benar lebih awal. Semua transaksi pada detik yang sama harus dinilai sebelum memperbarui riwayat. Gunakan `amount_rp` untuk jumlah dan total di jendela 1 jam, 24 jam, 7 hari, 30 hari. Periksa satuan saat membandingkan dengan fitur berakhiran `value_k` yang menggunakan ribuan rupiah.
+
+Kamus mendefinisikan -1 sebagai pembacaan tidak tersedia pada `signal_01` sampai `signal_16`. Daftar `minus_satu_di_kamus` berasal dari deskripsi. Frekuensi aktual dan kemungkinan -1 pada kolom lain perlu dihitung dalam audit.
+
+Usulan metrik utama adalah recall@250 gabungan. Urutkan per hari menurut probabilitas menurun dan `event_id` menaik, lalu gabungkan 250 pilihan setiap hari. Bagi jumlah fraud terpilih dengan semua fraud validasi untuk recall dan dengan semua transaksi terpilih untuk precision. Kapasitas tetap membuat recall ini mengukur bagian fraud yang bisa ditemukan tim. Hasil gabungan memberi bobot lebih besar ke hari dengan banyak fraud dan dapat menutupi hari buruk. Laporkan juga hasil per hari dan average precision pada seluruh validasi.
+
+### Tugas 3
+
+| Sumber | Kunci dan batas | Catatan |
+|---|---|---|
+| customers | `customer_id`, `signup_day <= cutoff` | Basis left join. Hari 1 bisa mencakup akun lama. Lama teramati dihitung inklusif. |
+| transactions | `order_id`, `customer_id`, `day <= cutoff` | Satu baris per pesanan. Jumlahkan `paid_rp` sebagai int64, termasuk ongkir. Jangan kalikan lagi dengan `quantity`. |
+| browsing_history | `customer_id`, `session_id`, `day <= cutoff` | Pisahkan hitungan sesi unik dan interaksi. Kode 1 berarti melihat dan 3 berarti menambah ke keranjang. |
+| customer_reviews | `customer_id`, `order_id`, `review_day <= cutoff` | Cocokkan pemilik pesanan. Ulasan dapat masuk sesudah hari pembelian. |
+| products dan vouchers | `product_id`, `voucher_id` | Gunakan untuk memeriksa kategori, nilai belanja dan promosi. Voucher 0 menandakan tanpa voucher. |
+
+Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan pesanan, belanja, dan hari pembelian pada hari 541–630 untuk evaluasi terpisah bagi pelanggan yang sudah terdaftar pada hari 540. Setelah pemilihan metode, bangun ulang fitur hingga hari 630. Hindari memakai atribut profil yang dapat berubah seperti `notifications_on` dan `device_family` tanpa bukti nilainya pada waktu pengamatan.
+
+## Urutan pengerjaan setelah konfirmasi
+
+1. Audit nilai, ID, distribusi label dan -1 per kolom.
+2. Buat fitur transaksi dan riwayat. Uji ulang 100 transaksi acak terhadap riwayat sebelum waktunya.
+3. Seleksi hanya dari data latih dengan pembagian internal hari 1–140 dan 141–160. Bandingkan set A, B, kecil dan besar pada validasi yang sama dengan LightGBM tetap.
+4. Rekonsiliasi jumlah pesanan, total pembayaran dan interaksi sebelum serta sesudah join.
+5. Buat RFM dan minimal 20 fitur dari tiga sumber, lalu bandingkan data berskala, PCA dan UMAP atau Factor Analysis.
+6. Integrasikan perintah, kamus fitur, bukti hasil, draf laporan dan kontribusi lewat PR dari fork.
+
+## Hasil tahap 0
+
+Pemeriksaan skema pada data resmi selesai dalam 7,38 detik di mesin di atas. Metadata menunjukkan 4.000.000 baris latih dalam 16 berkas, 500.000 validasi dalam dua berkas dan 500.000 uji dalam dua berkas. Skema latih dan validasi memiliki 519 kolom, sedangkan uji memiliki 518 karena label tidak tersedia. Semua kolom fitur sesuai kamus.
+
+Metadata Segmentasi mencatat 500.000 baris pelanggan, 10.000.000 pesanan, 15.000.000 interaksi, 1.642.640 ulasan, 25.000 produk dan 3.780 voucher. Keunikan dan rekonsiliasi setelah join akan diperiksa pada tahap agregasi.
+
+## Sumber dan verifikasi
+
+- Soal UAS dan paket dosen, terutama `fitur.csv`, `Mulai_Fraud.ipynb`, `KAMUS.md`, `TUGAS.md` dan `Mulai_Clustering.ipynb`.
+- [PyArrow ParquetFile](https://arrow.apache.org/docs/python/generated/pyarrow.parquet.ParquetFile.html) untuk metadata dan [Polars read_csv](https://docs.pola.rs/api/python/stable/reference/api/polars.read_csv.html) untuk tipe CSV.
+- OpenAI Codex membantu menulis pemeriksa skema, uji sementara dan catatan pemetaan. Verifikasi otomatis mencakup pembacaan ZIP dan folder, header rusak, batas sampel dan masukan yang hilang. Anggota perlu meninjau hasil terhadap paket resmi sebelum menyatakan verifikasi pribadi di kontribusi.
