@@ -1,0 +1,39 @@
+feature,source,definition,empty,transform,status_540,status_630
+recency,transactions,Hari sejak pembelian terakhir,cutoff + 1,log1p,keep,keep
+frequency,transactions,Jumlah pesanan,0,p99.5 + log1p,keep,keep
+monetary,transactions,Total pembayaran termasuk ongkir (Rp),0,p99.5 + log1p,keep,keep
+no_orders,transactions,1 bila tanpa pesanan,1,langsung,keep,keep
+no_sessions,browsing_history,1 bila tanpa sesi,1,langsung,keep,keep
+no_reviews,customer_reviews,1 bila tanpa ulasan,1,langsung,keep,keep
+new_account,customers,1 bila usia pengamatan maksimal 30 hari,wajib ada,langsung,keep,keep
+short_history,customers,1 bila dua jendela 90 hari belum lengkap,wajib ada,langsung,keep,keep
+age_days,customers,Lama teramati termasuk hari daftar,wajib ada,log1p,keep,keep
+orders_30d,transactions,Pesanan per 30 hari teramati,0,p99.5 + log1p,keep,keep
+spend_30d,transactions,Pembayaran per 30 hari teramati (Rp),0,p99.5 + log1p,keep,correlated
+buy_day_share,transactions,Hari pembelian dibagi hari teramati,0,p99.5 + log1p,keep,keep
+avg_bill,transactions,Pembayaran rata-rata per pesanan (Rp),0,p99.5 + log1p,keep,keep
+max_bill,transactions,Pembayaran terbesar satu pesanan (Rp),0,p99.5 + log1p,correlated,correlated
+avg_units,transactions,Unit per pesanan,0,p99.5 + log1p,keep,keep
+category_count,transactions + products,Kategori berbeda yang dibeli,0,log1p,keep,keep
+voucher_share,transactions,Proporsi pesanan memakai voucher,0,langsung,keep,keep
+discount_share,transactions,Diskon dibagi subtotal produk,0,langsung,keep,keep
+shipping_share,transactions,Ongkir dibagi pembayaran,0,langsung,keep,keep
+night_share,transactions,Proporsi pesanan pukul 00.00–05.59,0,langsung,keep,keep
+mean_gap_days,transactions,Rentang hari pembelian dibagi jumlah pesanan dikurangi satu,median nilai teramati,p99.5 + log1p,keep,keep
+orders_trend,transactions,Perubahan relatif jumlah pesanan dua jendela,0,langsung,keep,keep
+spend_trend,transactions,Perubahan relatif pembayaran dua jendela,0,langsung,keep,keep
+app_recency,browsing_history,Hari sejak sesi terakhir,cutoff + 1,log1p,keep,keep
+session_count,browsing_history,Jumlah sesi unik,0,p99.5 + log1p,keep,keep
+sessions_30d,browsing_history,Sesi per 30 hari teramati,0,p99.5 + log1p,keep,keep
+active_day_share,browsing_history,Hari aktif dibagi hari teramati,0,p99.5 + log1p,keep,keep
+events_per_session,browsing_history,Jumlah interaksi per sesi,0,langsung,keep,keep
+seconds_per_session,browsing_history,Rata-rata detik interaksi per sesi,0,p99.5 + log1p,keep,keep
+cart_view_ratio,browsing_history,Tambah ke keranjang per tampilan,0,langsung,keep,keep
+wishlist_view_ratio,browsing_history,Simpan ke daftar keinginan per tampilan,0,langsung,keep,keep
+share_view_ratio,browsing_history,Bagikan produk per tampilan,0,langsung,keep,keep
+sessions_trend,browsing_history,Perubahan relatif jumlah sesi dua jendela,0,langsung,keep,keep
+review_count,customer_reviews,Jumlah ulasan masuk,0,p99.5 + log1p,keep,keep
+mean_stars,customer_reviews,Rata-rata bintang dari ulasan teramati,median nilai teramati,langsung,keep,keep
+low_star_share,customer_reviews,Proporsi ulasan berbintang 1 atau 2,0,langsung,keep,keep
+review_rate,customer_reviews + transactions,Proporsi pesanan dengan ulasan teramati,0,langsung,keep,keep
+review_recency,customer_reviews,Hari sejak ulasan terakhir masuk,cutoff + 1,log1p,keep,keep

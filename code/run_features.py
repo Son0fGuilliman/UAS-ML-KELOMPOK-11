@@ -12,6 +12,11 @@ import zipfile
 from itertools import islice
 from pathlib import Path
 
+if __name__ == "__main__" and "--represent" in sys.argv:
+    os.environ["NUMBA_NUM_THREADS"] = "1"
+    os.environ["POLARS_MAX_THREADS"] = "4"
+    os.environ["OMP_NUM_THREADS"] = "2"
+    os.environ["OPENBLAS_NUM_THREADS"] = "2"
 if __name__ == "__main__" and ("--compare" in sys.argv or "--aggregate" in sys.argv):
     os.environ.setdefault("POLARS_MAX_THREADS", "4")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "3")
@@ -187,6 +192,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compare", action="store_true", help="Seleksi dan bandingkan empat set Fraud")
     parser.add_argument("--comparison-dir", type=Path, default=BASE / "outputs" / "comparison")
+    mode.add_argument("--represent", action="store_true", help="Bangun RFM, fitur lengkap, PCA dan UMAP")
+    parser.add_argument("--represent-dir", type=Path, default=BASE / "outputs" / "representations")
     mode.add_argument("--aggregate", action="store_true", help="Agregasi dan rekonsiliasi Segmentasi")
     parser.add_argument("--segment-dir", type=Path, default=BASE / "outputs" / "segment")
     mode.add_argument("--features", action="store_true", help="Buat dan uji set A dan B Fraud")
@@ -197,6 +204,12 @@ def main():
     if args.compare:
         from compare_fraud import experiment
         experiment(args.fraud, args.features_dir, args.comparison_dir)
+        return 0
+    if args.represent:
+        from segment_reduce import generate
+        from report_representations import finalize
+        generate(args.segment_dir, args.represent_dir)
+        finalize(args.segment_dir, args.represent_dir)
         return 0
     if args.aggregate:
         from features_segment import run_segment

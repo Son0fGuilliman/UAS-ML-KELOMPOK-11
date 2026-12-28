@@ -1,0 +1,31 @@
+{
+  "cutoff": 630,
+  "rows": 500000,
+  "preprocess_seconds": 2.758,
+  "rfm": {
+    "scaled_dim": 3,
+    "pca_dim": 2,
+    "pca_seconds": 0.151,
+    "pca_variance": 0.9234437155635953,
+    "umap_dim": 2,
+    "umap": {
+      "fit_rows": 11512,
+      "unique_inputs": 479135,
+      "fit_seconds": 4.926,
+      "seconds": 54.18
+    }
+  },
+  "full": {
+    "scaled_dim": 36,
+    "pca_dim": 16,
+    "pca_seconds": 1.986,
+    "pca_variance": 0.9067750388846555,
+    "umap_dim": 5,
+    "umap": {
+      "fit_rows": 11889,
+      "unique_inputs": 492041,
+      "fit_seconds": 6.787,
+      "seconds": 71.265
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Pemeriksaan data UAS kelompok 11
 
-Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Tahap 3 membandingkan empat set fitur menggunakan LightGBM. Tahap 4 menyiapkan ringkasan segmentasi per pelanggan untuk dua cutoff dan tabel evaluasi terpisah. Model final dikerjakan terpisah oleh tim.
+Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Tahap 3 membandingkan empat set fitur menggunakan LightGBM. Tahap 4 menyiapkan ringkasan segmentasi per pelanggan untuk dua cutoff dan tabel evaluasi terpisah. Tahap 5 menghasilkan representasi RFM dan fitur lengkap untuk clustering. Model final dikerjakan terpisah oleh tim.
 
 ## Menjalankan dari awal
 
@@ -174,6 +174,67 @@ assert all(not c.startswith("future_") for c in early.columns + final.columns)
 
 OpenAI Codex membantu menulis agregasi, pemeriksaan NumPy terpisah, uji batas dan draf laporan. Verifikasi otomatis mencakup perbandingan per pelanggan, uji pengubahan aktivitas setelah hari 540, penolakan ID ganda atau asing, serta pembacaan ulang seluruh Parquet. Sebelum penyerahan, anggota meninjau hasil terhadap `KAMUS.md`, `TUGAS.md` dan `Mulai_Clustering.ipynb` dari ZIP resmi serta mencatat tautan PR yang telah digabung.
 
+## Tahap 5 — RFM, perilaku, PCA dan UMAP
+
+Dari root repo, pasang paket ke environment Python 3.13.0 yang sama dengan tahap 4. Berkas versi lengkap mencakup dependensi tahap sebelumnya. Gunakan Windows 64-bit untuk mencocokkan paket yang diuji.
+
+```powershell
+..\.venv\Scripts\python.exe -m pip install -r code\requirements-segment.txt
+```
+
+Setelah tahap 4 lulus, jalankan satu perintah untuk membuat fitur, 12 matriks, kamus, laporan, dan visualisasi lokal.
+
+```powershell
+..\.venv\Scripts\python.exe -B code\run_features.py --represent
+```
+
+Input bawaan adalah `../outputs/segment/`, keluaran `../outputs/representations/`. Parameter `--segment-dir` dan `--represent-dir` mengganti kedua folder tersebut. Kompilasi pertama Numba untuk UMAP dapat memerlukan beberapa menit. Setelah program selesai, periksa `status.json` untuk `passed=true` dan `matrices=12`. Uji kode dapat dijalankan dari root dengan `..\.venv\Scripts\python.exe -B -m unittest discover -s code -v`.
+
+### Hasil dan cara serah terima
+
+- [Laporan metode dan interpretasi](hasil_tahap5/representasi.md) menjelaskan transformasi dan batas penilaian.
+- [Kamus fitur](hasil_tahap5/dictionary.csv) mencatat definisi, sumber, isian kosong, transformasi dan pemakaian per periode.
+- [Tabel perbandingan](hasil_tahap5/quality.csv) memuat evaluasi di sampel 2.000 pelanggan yang tidak digunakan untuk fit UMAP.
+- Buka `../outputs/representations/perbandingan.html` dari laptop untuk membandingkan proyeksi dua sumbu pertama. Halaman lokal menampilkan sampel tanpa ID. Warna menunjukkan jumlah pesanan. Label cluster belum dibuat.
+
+Gunakan folder `540/` untuk eksperimen dan `630/` setelah desain dipilih. Masing-masing memuat enam berkas matriks berikut. Pilih satu matriks per eksperimen dan keluarkan `customer_id` sebelum clustering. Nilai lain sudah bertipe Float32 dan diperiksa bebas nilai nonfinite. Tidak perlu memproses ulang hasil standardisasi. Jangan mencampurkan sumbu dari dua periode.
+
+| Representasi | RFM | Fitur lengkap |
+|---|---|---|
+| Standardisasi | `rfm_scaled.parquet` | `full_scaled.parquet` |
+| PCA | `rfm_pca.parquet` | `full_pca.parquet` |
+| UMAP | `rfm_umap.parquet` | `full_umap.parquet` |
+
+Contoh penggunaan dari root repo setelah tahap 5 selesai.
+
+```python
+from pathlib import Path
+import json
+import polars as pl
+
+root = Path("../outputs/representations")
+assert json.loads((root / "status.json").read_text())["passed"]
+frame = pl.read_parquet(root / "540" / "full_pca.parquet")
+customer_id = frame["customer_id"]
+X = frame.drop("customer_id").to_numpy()
+assert len(customer_id) == customer_id.n_unique() == X.shape[0]
+```
+
+Untuk menyusun profil, gunakan `raw.parquet` sesuai periode. Rupiah dan frekuensi di sana belum dibatasi atau diubah. Jeda pesanan dan rata-rata bintang yang tidak terdefinisi tetap null di tabel mentah. File `preprocess.csv` serta `parameters.json` menyimpan median, ambang persentil, transformasi, rerata, simpangan baku, dan keputusan korelasi. Kunci `cap` berlaku sebelum log1p, sedangkan `mean` serta `scale` sesudahnya. Prapemrosesan dilakukan terpisah per cutoff. Perbedaan kolom yang lolos antarperiode adalah hasil aturan yang sama, sehingga dimensi masukan perlu dibaca dari file masing-masing.
+
+`*_loadings.csv` berisi koefisien sumbu PCA dan bagian varians per komponen. `*_pca.npz` menyimpan rerata dan sumbu untuk proyeksi ulang. UMAP dilatih ulang dari data lokal menggunakan seed 42 dan `compatibility_layout=True` sesuai perilaku versi yang diuji. Fit memakai 12.000 akun acak tanpa pengembalian, satu wakil per vektor unik dalam sampel. Profil identik secara global ditransformasi sekali lalu dikembalikan ke ID semula. `sample_fit.parquet` dan `sample_check.parquet` menyimpan ID untuk audit lokal. Urutan dan ukuran batch perlu dipertahankan saat reproduksi.
+
+**Pemisahan waktu.** Jangan membaca `evaluation_541_630.parquet` untuk membangun matriks atau menentukan parameternya. Tabel ini hanya digabung dengan label clustering hari 540 untuk mengukur perilaku selanjutnya. Tabel hari 630 merupakan hasil pembangunan ulang final dan tidak dipakai untuk memilih konfigurasi hari 540.
+
+### Verifikasi dan sumber tahap 5
+
+OpenAI Codex membantu menulis fitur, menjalankan reduksi, menguji data dan menyusun draf laporan. Pengujian mencakup aturan RFM, penolakan kolom masa depan, batas tren, pengisian dengan parameter tersimpan, pemeriksaan seluruh ID serta proyeksi ulang PCA. Anggota perlu meninjau hasil sebelum menyatakan verifikasi pribadi di kontribusi.md.
+
+- Paket dosen `Segmentasi_Mahasiswa.zip`, terutama `Mulai_Clustering.ipynb`, `KAMUS.md` dan `TUGAS.md`.
+- [StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) dan [PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) untuk standardisasi dan proyeksi.
+- [Transformasi data baru dengan UMAP](https://umap-learn.readthedocs.io/en/latest/transform.html) dan [UMAP untuk clustering](https://umap-learn.readthedocs.io/en/latest/clustering.html) untuk penerapan di luar sampel dan keterbatasan interpretasi.
+- [Trustworthiness scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.trustworthiness.html) untuk evaluasi tetangga.
+
 ## Pemetaan yang disetujui
 
 ### Tugas 1
@@ -212,7 +273,7 @@ Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan
 2. Set A dan B selesai. Sebanyak 100 transaksi acak telah diperiksa terhadap riwayat sebelum waktunya.
 3. Seleksi internal dan perbandingan empat set dengan LightGBM pada validasi yang sama selesai.
 4. Agregasi dan rekonsiliasi seluruh sumber untuk hari 540 dan 630 selesai.
-5. Buat RFM dan minimal 20 fitur dari tiga sumber, lalu bandingkan data berskala, PCA dan UMAP atau Factor Analysis.
+5. RFM, fitur perilaku dan representasi berskala, PCA serta UMAP selesai.
 6. Integrasikan perintah, kamus fitur, bukti hasil, draf laporan dan kontribusi lewat PR dari fork.
 
 ## Hasil tahap 0
