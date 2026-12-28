@@ -1,4 +1,4 @@
-"""Tahap 0. Inventaris skema tanpa memilih fitur atau melatih model."""
+"""Tahap 0 dan 1. Inventaris skema atau audit Fraud."""
 import argparse
 import csv
 import io
@@ -178,7 +178,13 @@ def main():
     parser.add_argument("--fraud", type=Path, default=default_input("Fraud_Mahasiswa"))
     parser.add_argument("--segment", type=Path, default=default_input("Segmentasi_Mahasiswa"))
     parser.add_argument("--output", type=Path, default=BASE / "outputs" / "skema.json")
+    parser.add_argument("--audit", action="store_true", help="Audit lengkap data Fraud")
+    parser.add_argument("--audit-dir", type=Path, default=BASE / "outputs" / "audit_fraud")
     args = parser.parse_args()
+    if args.audit:
+        from preprocess_fraud import run_audit
+        run_audit(args.fraud, args.audit_dir)
+        return 0
     out = args.output.resolve()
     if out.is_relative_to(REPO) or out.suffix.lower() != ".json":
         parser.error("Pilih berkas JSON di luar repo")

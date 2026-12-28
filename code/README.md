@@ -1,6 +1,6 @@
 # Pemeriksaan data UAS kelompok 11
 
-Tahap 0 untuk bagian Habibie mencakup skema Fraud dan Segmentasi. Program belum melakukan audit nilai, membangun fitur, melatih model, atau menulis prediksi akhir.
+Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0) serta audit dan penanganan nilai hilang Fraud (tahap 1). Tidak ada model yang dilatih pada dua tahap ini.
 
 ## Menjalankan dari awal
 
@@ -16,13 +16,34 @@ python -m venv ..\.venv
 
 Untuk lokasi lain gunakan argumen `--fraud` dan `--segment` dengan path ZIP atau folder. Uji pembaca dengan `..\.venv\Scripts\python.exe -B code\test_schema.py -v`. Uji memakai berkas sementara yang tidak masuk eksperimen.
 
-## Membaca hasil
+## Membaca hasil tahap 0
 
 Buka `../outputs/skema.json` dan periksa daftar `kendala`. Kode keluar 2 menunjukkan masalah yang harus diperiksa. Tabel di bagian `tabel` menunjuk ke indeks dalam `skema` mulai dari nol. Daftar `berkas` berisi pemetaan untuk setiap file. Bandingkan nama dan tipe antarpartisi. Jumlah baris berasal dari metadata Parquet, belum membuktikan keunikan ID atau kecocokan jumlah setelah join.
 
 Kamus `fitur.csv` dibaca penuh. Untuk CSV lain, tipe diperkirakan dari maksimal 1.024 baris pertama. Sampel ini hanya untuk membaca skema. Kode mencatat waktu dalam detik, versi pustaka dan informasi mesin. Pemeriksaan tidak memakai pengacakan. Seed eksperimen berikutnya 42. Mesin tahap ini menggunakan Windows 11, Ryzen 7 5800HS, 16 prosesor logis dan sekitar 15,4 GiB RAM yang terbaca sistem. Versi utama Polars 2.2.0 dan PyArrow 27.0.0.
 
-## Usulan pemetaan sebelum audit
+## Tahap 1 — audit Fraud
+
+Dari root repo, jalankan perintah ini setelah memasang dependensi tahap 0. Hanya paket Fraud yang dibutuhkan.
+
+```powershell
+..\.venv\Scripts\python.exe -B code\run_features.py --audit
+```
+
+Untuk menjalankan semua pengujian gunakan `..\.venv\Scripts\python.exe -B -m unittest discover -s code -v`. Periksa [laporan audit](audit_fraud.md) dan [tabel perlakuan setiap sinyal](minus_satu.csv). Skrip menghasilkan ulang keduanya di `../outputs/audit_fraud/`. Argumen `--audit-dir` memilih folder hasil lain di luar repo.
+
+| Hasil lokal | Kegunaan |
+|---|---|
+| `ringkasan.csv` dan `audit.json` | Hasil per periode, median latih, durasi dan lingkungan. |
+| `harian.csv` dan `harian.parquet` | Pemeriksaan 200 hari. Label uji dibiarkan kosong. |
+| `kolom.csv` dan `kolom.parquet` | Tipe, batas nilai sah, konstanta, null, -1 dan risiko informasi masa depan untuk setiap kolom per periode. |
+| `signals/lightgbm/` dan `signals/logistic/` | Masing-masing berisi 20 Parquet dengan struktur folder train, validation dan test mengikuti sumber. |
+
+Gunakan satu jalur sesuai model. Tiap berkas pendamping berisi `event_id`, 16 sinyal Float32 dan 16 indikator Int8 bernilai 1 saat pembacaan hilang. Saat memuat fitur lain, buang 16 sinyal mentah dan gabungkan satu lawan satu berdasarkan `event_id`. Cek bahwa jumlah dan urutan ID tetap sama. Jangan masukkan ID ke matriks model. Jalur LightGBM menyimpan NaN asli. Jalur regresi logistik menggunakan median hari 1–160. Untuk eksperimen internal pada hari 1–140, panggil ulang `fit_medians` pada periode tersebut dan `transform_signals` pada sinyal mentah. Hindari memakai median hari 1–160 untuk eksperimen internal.
+
+Data uji hanya diperiksa untuk integritas dan dikenai aturan yang ditentukan dari kamus serta latih. Jangan gunakan ringkasan uji untuk seleksi. Tabel hasil dan kode dibuat dengan bantuan OpenAI Codex. Pemeriksaan otomatis mencakup perbandingan hitungan Polars dan PyArrow, uji rentang serta pemeriksaan ulang semua ID, pembacaan sah, indikator dan isian setelah Parquet dibaca kembali. Peninjauan oleh anggota kelompok tetap diperlukan.
+
+## Pemetaan yang disetujui
 
 ### Tugas 1
 
@@ -54,9 +75,9 @@ Usulan metrik utama adalah recall@250 gabungan. Urutkan per hari menurut probabi
 
 Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan pesanan, belanja, dan hari pembelian pada hari 541–630 untuk evaluasi terpisah bagi pelanggan yang sudah terdaftar pada hari 540. Setelah pemilihan metode, bangun ulang fitur hingga hari 630. Hindari memakai atribut profil yang dapat berubah seperti `notifications_on` dan `device_family` tanpa bukti nilainya pada waktu pengamatan.
 
-## Urutan pengerjaan setelah konfirmasi
+## Urutan pengerjaan
 
-1. Audit nilai, ID, distribusi label dan -1 per kolom.
+1. Audit nilai, ID, distribusi label dan -1 per kolom sudah selesai.
 2. Buat fitur transaksi dan riwayat. Uji ulang 100 transaksi acak terhadap riwayat sebelum waktunya.
 3. Seleksi hanya dari data latih dengan pembagian internal hari 1–140 dan 141–160. Bandingkan set A, B, kecil dan besar pada validasi yang sama dengan LightGBM tetap.
 4. Rekonsiliasi jumlah pesanan, total pembayaran dan interaksi sebelum serta sesudah join.
