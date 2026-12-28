@@ -1,4 +1,4 @@
-"""Inventaris skema, audit dan fitur Fraud."""
+"""Inventaris skema, eksperimen Fraud dan agregasi Segmentasi."""
 import argparse
 import csv
 import io
@@ -12,7 +12,7 @@ import zipfile
 from itertools import islice
 from pathlib import Path
 
-if __name__ == "__main__" and "--compare" in sys.argv:
+if __name__ == "__main__" and ("--compare" in sys.argv or "--aggregate" in sys.argv):
     os.environ.setdefault("POLARS_MAX_THREADS", "4")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "3")
     os.environ.setdefault("OMP_NUM_THREADS", "6")
@@ -187,6 +187,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compare", action="store_true", help="Seleksi dan bandingkan empat set Fraud")
     parser.add_argument("--comparison-dir", type=Path, default=BASE / "outputs" / "comparison")
+    mode.add_argument("--aggregate", action="store_true", help="Agregasi dan rekonsiliasi Segmentasi")
+    parser.add_argument("--segment-dir", type=Path, default=BASE / "outputs" / "segment")
     mode.add_argument("--features", action="store_true", help="Buat dan uji set A dan B Fraud")
     parser.add_argument("--features-dir", type=Path, default=BASE / "outputs" / "features_fraud")
     mode.add_argument("--audit", action="store_true", help="Audit lengkap data Fraud")
@@ -195,6 +197,10 @@ def main():
     if args.compare:
         from compare_fraud import experiment
         experiment(args.fraud, args.features_dir, args.comparison_dir)
+        return 0
+    if args.aggregate:
+        from features_segment import run_segment
+        run_segment(args.segment, args.segment_dir)
         return 0
     if args.features:
         from features_fraud import build_features

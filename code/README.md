@@ -1,6 +1,6 @@
 # Pemeriksaan data UAS kelompok 11
 
-Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Tahap 3 membandingkan empat set fitur menggunakan LightGBM. Model final dikerjakan terpisah oleh tim.
+Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Tahap 3 membandingkan empat set fitur menggunakan LightGBM. Tahap 4 menyiapkan ringkasan segmentasi per pelanggan untuk dua cutoff dan tabel evaluasi terpisah. Model final dikerjakan terpisah oleh tim.
 
 ## Menjalankan dari awal
 
@@ -121,6 +121,59 @@ OpenAI Codex membantu menyusun dan menjalankan eksperimen, pemeriksaan terpisah 
 - [LightGBM Booster](https://lightgbm.readthedocs.io/en/stable/pythonapi/lightgbm.Booster.html) untuk gain, prediksi dan kontribusi lokal.
 - [Average precision scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) untuk definisi dan perhitungan AP.
 
+## Tahap 4 — agregasi dan validasi join pelanggan
+
+Jalankan dari root repo. Gunakan environment tahap 3 atau instal paket dari `code/requirements-comparison.txt`. Tahap ini hanya membutuhkan `Segmentasi_Mahasiswa.zip`, sehingga bisa dijalankan tanpa hasil Fraud.
+
+```powershell
+..\.venv\Scripts\python.exe -B code\run_features.py --aggregate
+```
+
+Opsi `--segment` menerima path ZIP atau folder ekstraksi. Opsi `--segment-dir` mengubah lokasi hasil, secara bawaan `../outputs/segment/`. Berkas sementara berisi agregat per bulan dihapus setelah proses. Periksa `status.json` dan pastikan `passed` bernilai `true`. Versi yang diuji menggunakan Python 3.13.0 pada Windows 11, AMD Ryzen 7 5800HS dan RAM terbaca 15,4 GiB. Gunakan `..\.venv\Scripts\python.exe -B -m unittest discover -s code -v` untuk uji kode.
+
+- [Draf laporan](hasil_tahap4/agregasi_segmentasi.md) memuat metode, batas informasi dan hasil pemeriksaan.
+- [Rekonsiliasi](hasil_tahap4/checks.csv) membandingkan data mentah, agregat dan hasil join. Kolom `difference` dan `mismatched_customers` harus nol untuk setiap ukuran.
+- [Ringkasan pelanggan](hasil_tahap4/profiles.csv) memisahkan akun tanpa pesanan, tanpa sesi dan tanpa aktivitas. Kolom `new_accounts` menggunakan usia pengamatan maksimal 30 hari.
+- [Audit bulanan](hasil_tahap4/months.csv) mencatat 21 partisi. `linked_reviews` adalah jumlah ulasan yang terhubung dengan pesanan bulan itu. Untuk fitur, ulasan difilter menurut hari ulasan masuk.
+
+### Berkas lokal untuk tahap 5
+
+| Parquet | Cakupan dan penggunaan |
+|---|---|
+| `customers_540.parquet` | Satu baris untuk setiap akun terdaftar hingga hari 540. Gunakan untuk membangun representasi dan memilih metode. |
+| `evaluation_541_630.parquet` | ID yang sama dengan hari 540 beserta `future_orders`, `future_paid_rp` dan `future_order_days`. Gabungkan dengan **label hasil clustering** hanya untuk evaluasi. Jangan masukkan ke input model, scaler atau reduksi dimensi. |
+| `customers_630.parquet` | Semua akun hingga hari 630. Gunakan setelah desain dipilih untuk membangun ulang representasi akhir. |
+
+Kedua tabel pelanggan menyimpan agregat mentah. Jangan menyerahkan semua kolom langsung ke clustering. `customer_id` adalah kunci. `signup_day` dan hari aktivitas diperlukan untuk menghitung lama teramati dan recency. Tanggal kosong menunjukkan belum ada aktivitas relevan. Hitungan dan nominal kosong diisi nol.
+
+| Kelompok | Arti kolom |
+|---|---|
+| `observed_days` | Hari cutoff dikurangi hari pendaftaran ditambah satu. Hari pendaftaran pertama dalam simulasi belum tentu hari pembukaan akun sebenarnya. |
+| `orders`, `order_days`, `first_order_day`, `last_order_day`, `units` | Jumlah pesanan, hari pembelian unik, hari pertama, hari terakhir dan unit yang dibeli. |
+| `paid_rp`, `gross_rp`, `discount_rp`, `shipping_rp`, `max_order_rp` | Total dibayar termasuk ongkir, harga sebelum diskon dan ongkir, diskon, ongkir, serta pembayaran tertinggi untuk satu pesanan. |
+| `voucher_orders`, `night_orders`, `categories` | Jumlah pesanan dengan voucher, pesanan pukul 00.00–05.59, dan kategori berbeda. Kategori dihitung sekali walau muncul pada banyak bulan. |
+| `app_events`, `sessions`, `active_days`, `last_session_day`, `dwell_sec` | Interaksi, sesi unik, hari aktif, hari sesi terakhir dan akumulasi durasi interaksi dalam detik. |
+| `views`, `wishlist`, `carts`, `shares` | Banyak interaksi untuk jenis 1, 2, 3 dan 4 dalam kamus aplikasi. |
+| `reviews`, `star_sum`, `low_reviews`, `last_review_day` | Jumlah ulasan, total bintang, jumlah rating 1–2 dan hari ulasan terakhir. |
+| Akhiran `_last90` dan `_prev90` | Pesanan, nominal dibayar dan sesi pada 90 hari terakhir serta 90 hari sebelumnya. Untuk hari 540, rentangnya 451–540 dan 361–450. Untuk hari 630, rentangnya 541–630 dan 451–540. |
+
+Contoh pemeriksaan hasil dari root repo.
+
+```python
+from pathlib import Path
+import polars as pl
+
+root = Path("../outputs/segment")
+early = pl.read_parquet(root / "customers_540.parquet")
+future = pl.read_parquet(root / "evaluation_541_630.parquet")
+final = pl.read_parquet(root / "customers_630.parquet")
+assert early["customer_id"].equals(future["customer_id"])
+assert final.height == final["customer_id"].n_unique() == 500_000
+assert all(not c.startswith("future_") for c in early.columns + final.columns)
+```
+
+OpenAI Codex membantu menulis agregasi, pemeriksaan NumPy terpisah, uji batas dan draf laporan. Verifikasi otomatis mencakup perbandingan per pelanggan, uji pengubahan aktivitas setelah hari 540, penolakan ID ganda atau asing, serta pembacaan ulang seluruh Parquet. Sebelum penyerahan, anggota meninjau hasil terhadap `KAMUS.md`, `TUGAS.md` dan `Mulai_Clustering.ipynb` dari ZIP resmi serta mencatat tautan PR yang telah digabung.
+
 ## Pemetaan yang disetujui
 
 ### Tugas 1
@@ -158,7 +211,7 @@ Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan
 1. Audit nilai, ID, distribusi label dan -1 per kolom sudah selesai.
 2. Set A dan B selesai. Sebanyak 100 transaksi acak telah diperiksa terhadap riwayat sebelum waktunya.
 3. Seleksi internal dan perbandingan empat set dengan LightGBM pada validasi yang sama selesai.
-4. Rekonsiliasi jumlah pesanan, total pembayaran dan interaksi sebelum serta sesudah join.
+4. Agregasi dan rekonsiliasi seluruh sumber untuk hari 540 dan 630 selesai.
 5. Buat RFM dan minimal 20 fitur dari tiga sumber, lalu bandingkan data berskala, PCA dan UMAP atau Factor Analysis.
 6. Integrasikan perintah, kamus fitur, bukti hasil, draf laporan dan kontribusi lewat PR dari fork.
 
@@ -166,7 +219,7 @@ Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan
 
 Pemeriksaan skema pada data resmi selesai dalam 7,38 detik di mesin di atas. Metadata menunjukkan 4.000.000 baris latih dalam 16 berkas, 500.000 validasi dalam dua berkas dan 500.000 uji dalam dua berkas. Skema latih dan validasi memiliki 519 kolom, sedangkan uji memiliki 518 karena label tidak tersedia. Semua kolom fitur sesuai kamus.
 
-Metadata Segmentasi mencatat 500.000 baris pelanggan, 10.000.000 pesanan, 15.000.000 interaksi, 1.642.640 ulasan, 25.000 produk dan 3.780 voucher. Keunikan dan rekonsiliasi setelah join akan diperiksa pada tahap agregasi.
+Metadata Segmentasi mencatat 500.000 baris pelanggan, 10.000.000 pesanan, 15.000.000 interaksi, 1.642.640 ulasan, 25.000 produk dan 3.780 voucher. Keunikan dan rekonsiliasi setelah join sudah diperiksa pada tahap 4.
 
 ## Sumber dan verifikasi
 
