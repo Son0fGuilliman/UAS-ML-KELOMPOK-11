@@ -1,16 +1,87 @@
-# Pemeriksaan data UAS kelompok 11
+# UAS Machine Learning 2026 | Kelompok 11
 
-Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Tahap 3 membandingkan empat set fitur menggunakan LightGBM. Tahap 4 menyiapkan ringkasan segmentasi per pelanggan untuk dua cutoff dan tabel evaluasi terpisah. Tahap 5 menghasilkan representasi RFM dan fitur lengkap untuk clustering. Model final dikerjakan terpisah oleh tim.
+Bagian Muhammad Habibie Rabbani mencakup audit, fitur dan pembanding LightGBM untuk Tugas 1 serta agregasi, RFM, PCA dan UMAP untuk Tugas 3. [Draf laporan](../laporan.pdf) memuat hasil bagian ini. [Catatan kontribusi](../kontribusi.md) membedakan hasil yang sudah tersedia dan pekerjaan kelompok yang masih terbuka.
 
-## Menjalankan dari awal
+## Reproduksi dari environment bersih
 
-Dari [folder data dosen](https://drive.google.com/drive/folders/1iy1oe_iGcjw2rQ1GBoK1_aaYVmHoM3J4), simpan `Fraud_Mahasiswa.zip` dan `Segmentasi_Mahasiswa.zip` di folder `datasets` sejajar dengan folder repo. Paket Ritel tidak diperlukan untuk tahap ini. ZIP bisa dibaca langsung. Jika folder ekstraksi dengan nama yang sama tersedia, program mengutamakan folder. Hindari menyimpan data, hasil, dan environment di Git.
+Gunakan Python 3.13.0 64-bit pada Windows 11. Unduh hanya dua ZIP dari [folder resmi dosen](https://drive.google.com/drive/folders/1iy1oe_iGcjw2rQ1GBoK1_aaYVmHoM3J4). Biarkan nama dan isi ZIP asli. Susun folder sebagai berikut.
 
-Jalankan PowerShell dari root repo dengan Python 3.13.0. Untuk environment yang sudah terpasang cukup jalankan baris terakhir.
+```text
+UAS/
+  datasets/
+    Fraud_Mahasiswa.zip
+    Segmentasi_Mahasiswa.zip
+  UAS-ML-KELOMPOK-11/
+    code/
+  hasil_habibie/                 dibuat oleh program
+```
+
+Buka PowerShell di root repo. Gunakan folder environment baru. [requirements.txt](requirements.txt) mengunci semua versi yang diuji.
 
 ```powershell
-python -m venv ..\.venv
-..\.venv\Scripts\python.exe -m pip install -r code\requirements-schema.txt
+python -m venv ..\.venv-check
+..\.venv-check\Scripts\python.exe -m pip install -r code\requirements.txt
+..\.venv-check\Scripts\python.exe -m pip check
+```
+
+**Jalankan seluruh bagian Habibie dengan satu perintah.**
+
+```powershell
+..\.venv-check\Scripts\python.exe -B code\run_habibie.py --parallel
+```
+
+Perintah tersebut menjalankan tes, membaca skema, memproses dua tugas, melatih ulang empat model pembanding dan membuat PDF. Seed utama 42. Mesin acuan memakai Ryzen 7 5800HS dengan 16 prosesor logis dan RAM terbaca sekitar 15,4 GiB. Tidak perlu GPU. Sediakan ruang bebas sekitar 12 GiB di luar ZIP untuk hasil dan berkas kerja. UMAP pertama kali mengompilasi kode sehingga log bisa lama tidak berubah. Hilangkan `--parallel` untuk mengerjakan kedua tugas bergantian.
+
+Gunakan `--data "D:\lokasi\datasets" --out "D:\lokasi\hasil_baru"` untuk lokasi lain. Gunakan folder hasil tersendiri di luar repo dan di luar folder data. Menjalankan ulang pada lokasi yang sama dapat mengganti keluaran lama. Perintah ini membaca ZIP secara eksplisit, termasuk jika tersedia folder ekstraksi.
+
+## Membaca hasil integrasi
+
+Folder baku adalah `../hasil_habibie/`. Periksa `pipeline.json` untuk status `passed`, waktu per tahap, versi paket dan SHA-256 ZIP. Jika proses berhenti, lihat pesan terminal dan `logs/<tahap>.log`. Tunda pemakaian hasil jika `passed` belum bernilai `true`. [Bukti proses bersih](hasil_tahap6/pipeline.json) dan [pemeriksaan ulang](hasil_tahap6/verification.json) disertakan tanpa data baris individu.
+
+| Berkas atau folder | Pemeriksaan |
+|---|---|
+| `skema.json`, `audit_fraud/` | Periksa skema, `ringkasan.csv`, 16 sinyal dalam `minus_satu.csv` dan kesesuaian template. |
+| `features_fraud/` | A, B, metadata, urutan ID dan `leakage_100.csv`. |
+| `comparison/` | `sets.json`, `scores.csv`, `daily.csv`, `examples.csv`, model teks dan antrean validasi. |
+| `segment/` | `checks.csv`, `profiles.csv` dan `evaluation_541_630.parquet` khusus evaluasi setelah segmen hari 540 dikunci. |
+| `representations/` | `dictionary.csv`, `quality.csv`, grafik lokal `perbandingan.html` dan enam matriks per batas hari. |
+| `laporan_habibie.pdf` | Draf delapan halaman. Kode tidak menimpa laporan gabungan di root repo. |
+
+Untuk membuat ulang PDF dari hasil terverifikasi, jalankan `..\.venv-check\Scripts\python.exe -B code\academic_report.py --out ..\hasil_habibie`. Untuk membandingkan dua proses lokal, jalankan `..\.venv-check\Scripts\python.exe -B code\verify_reproduction.py --previous ..\outputs --out ..\hasil_habibie`. Sesuaikan folder pertama dengan hasil sebelumnya. Pemeriksaan ini opsional dan memerlukan dua salinan hasil. Waktu proses memang bisa berbeda.
+
+### Hasil pengujian pada 28 Desember 2026
+
+Proses paralel dari kedua ZIP hingga PDF memerlukan 838,86 detik (13 menit 59 detik) di luar pemasangan paket. Environment baru memakai Python 3.13.0 tanpa paket global. Pemeriksaan dependensi dan 29 tes lulus. [Tabel LightGBM](hasil_tahap6/scores.csv) dan [tabel reduksi dimensi](hasil_tahap6/quality.csv) berasal dari proses ini dan menjadi dasar durasi pada PDF.
+
+Nilai, skema dan urutan baris pada 126 berkas Parquet sama dengan proses per tahap. Hasil ini mencakup semua 12 matriks pelanggan, prediksi validasi dan antrean. Pembaca Fraud diuji pada 4.096 baris pertama setiap kombinasi set dan periode. Seluruh pembacaan matriks pelanggan diuji penuh.
+
+Satu skor Trustworthiness@15 untuk PCA lengkap hari 540 berubah dari 0,9971887709 menjadi 0,9971888720. Kedua nilai dapat dihasilkan ulang dari matriks yang sama dengan dua dan satu thread CPU. Nilai pada empat desimal tetap 0,9972. Skrip verifikasi membandingkan isi tabel di luar waktu proses dan memeriksa ulang selisih tersebut pada beberapa jumlah thread. LightGBM juga memperingatkan bahwa sampel 30.000 baris untuk batas bin dapat memengaruhi akurasi. Sampel pelatihan pembanding tetap 1,6 juta baris.
+
+## Memakai fitur dalam model kelompok
+
+Contoh berikut berjalan dari skrip Python di dalam `code/`. Lihat [handoff.py](handoff.py). Dengan lokasi khusus, berikan `root=` untuk folder hasil dan `source=` untuk ZIP Fraud. Pembaca Fraud mengambil kolom riwayat bawaan yang diperlukan langsung dari ZIP dan memeriksa ID sebelum menyatukannya dengan fitur buatan.
+
+```python
+from handoff import customers, fraud_batches
+
+for meta, X in fraud_batches("B-kecil", "train"):
+    y = meta["is_fraud"]
+    print(X.shape, len(y))  # satu batch, tanpa ID, waktu atau label dalam X
+    break
+
+customer_ids, Z = customers(540, "full", "pca")
+print(len(customer_ids), Z.shape)
+```
+
+- Fraud mendukung `A`, `B`, `B-kecil`, `B-besar` dan periode `train`, `validation`, `test`. Pembaca mengembalikan semua baris jika iterasi diteruskan. Pembanding tahap 3 menggunakan sampel latih tersendiri. Simpan `meta["event_id"]` untuk pencocokan. Gunakan uji hanya setelah desain akhir dikunci. Untuk regresi logistik, pelajari imputasi dan standardisasi dari latih.
+- Segmentasi mendukung hari 540 atau 630, set `rfm` atau `full`, metode `scaled`, `pca` atau `umap`. Fit clustering pada matriks tanpa ID. Gunakan ID untuk menghubungkan label dengan profil dan evaluasi. Hari 630 dipakai untuk pembangunan ulang akhir.
+- Tim masih perlu menyatukan classifier kedua, Tugas 2, clustering, validasi segmen dan tiga CSV dengan perintah kelompok. Isi akhir root pada main harus berupa `code/`, `laporan.pdf`, `kontribusi.md`, `prediksi_klasifikasi.csv`, `prediksi_regresi.csv` dan `cluster.csv`. Periksa ID terhadap template masing-masing sebelum pengumpulan. Simpan ZIP, Parquet, environment, log mentah dan model lokal di luar Git.
+
+## Menjalankan tahap secara terpisah
+
+Bagian di bawah mendokumentasikan proses pengembangan awal. Perintah `run_features.py` memakai `../outputs/` dan contoh environment `../.venv/`. Bila memakai environment bersih, ganti `.venv` dengan `.venv-check`. Paket lengkap sudah mencakup dependensi tiap tahap. Untuk membaca hasil terintegrasi pada contoh di bawah, ganti `../outputs/` dengan `../hasil_habibie/`. Tabel tahap 1–5 menyimpan waktu percobaan awal, sementara PDF memakai hasil proses integrasi.
+
+```powershell
 ..\.venv\Scripts\python.exe -B code\run_features.py
 ```
 
@@ -274,7 +345,7 @@ Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan
 3. Seleksi internal dan perbandingan empat set dengan LightGBM pada validasi yang sama selesai.
 4. Agregasi dan rekonsiliasi seluruh sumber untuk hari 540 dan 630 selesai.
 5. RFM, fitur perilaku dan representasi berskala, PCA serta UMAP selesai.
-6. Integrasikan perintah, kamus fitur, bukti hasil, draf laporan dan kontribusi lewat PR dari fork.
+6. Pipeline, pembaca fitur, uji environment bersih, draf laporan dan catatan kontribusi sudah disiapkan. Review dan merge masih menunggu penataan repo.
 
 ## Hasil tahap 0
 
