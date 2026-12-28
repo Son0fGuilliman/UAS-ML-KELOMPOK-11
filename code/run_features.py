@@ -6,10 +6,16 @@ import json
 import os
 import platform
 import shutil
+import sys
 import time
 import zipfile
 from itertools import islice
 from pathlib import Path
+
+if __name__ == "__main__" and "--compare" in sys.argv:
+    os.environ.setdefault("POLARS_MAX_THREADS", "4")
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "3")
+    os.environ.setdefault("OMP_NUM_THREADS", "6")
 
 import polars as pl
 import pyarrow
@@ -179,11 +185,17 @@ def main():
     parser.add_argument("--segment", type=Path, default=default_input("Segmentasi_Mahasiswa"))
     parser.add_argument("--output", type=Path, default=BASE / "outputs" / "skema.json")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compare", action="store_true", help="Seleksi dan bandingkan empat set Fraud")
+    parser.add_argument("--comparison-dir", type=Path, default=BASE / "outputs" / "comparison")
     mode.add_argument("--features", action="store_true", help="Buat dan uji set A dan B Fraud")
     parser.add_argument("--features-dir", type=Path, default=BASE / "outputs" / "features_fraud")
     mode.add_argument("--audit", action="store_true", help="Audit lengkap data Fraud")
     parser.add_argument("--audit-dir", type=Path, default=BASE / "outputs" / "audit_fraud")
     args = parser.parse_args()
+    if args.compare:
+        from compare_fraud import experiment
+        experiment(args.fraud, args.features_dir, args.comparison_dir)
+        return 0
     if args.features:
         from features_fraud import build_features
         build_features(args.fraud, args.features_dir)

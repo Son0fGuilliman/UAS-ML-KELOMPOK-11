@@ -1,0 +1,32 @@
+{
+  "params": {
+    "objective": "binary",
+    "metric": "None",
+    "num_leaves": 31,
+    "learning_rate": 0.075,
+    "max_bin": 63,
+    "min_data_in_leaf": 100,
+    "feature_fraction": 0.8,
+    "lambda_l2": 2.0,
+    "num_threads": 6,
+    "seed": 42,
+    "data_random_seed": 42,
+    "feature_fraction_seed": 42,
+    "deterministic": true,
+    "force_col_wise": true,
+    "bin_construct_sample_cnt": 30000,
+    "verbosity": -1
+  },
+  "rounds": 160,
+  "train_rows": 1600000,
+  "train_positives": 16108,
+  "validation_rows": 500000,
+  "validation_positives": 5643,
+  "peak_process_mib": 1378.8,
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.0",
+  "lightgbm": "4.7.0",
+  "numpy": "2.5.5",
+  "polars": "2.2.0"
+}

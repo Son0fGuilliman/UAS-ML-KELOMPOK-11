@@ -1,6 +1,6 @@
 # Pemeriksaan data UAS kelompok 11
 
-Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Belum ada pelatihan model.
+Bagian Habibie mencakup skema Fraud dan Segmentasi (tahap 0), audit nilai hilang Fraud (tahap 1) serta fitur transaksi dan riwayat Fraud (tahap 2). Tahap 3 membandingkan empat set fitur menggunakan LightGBM. Model final dikerjakan terpisah oleh tim.
 
 ## Menjalankan dari awal
 
@@ -82,6 +82,45 @@ Sinyal disimpan dengan NaN untuk LightGBM. Untuk regresi logistik, isi NaN sinya
 
 OpenAI Codex membantu pengembangan fitur, pembanding Python, uji kasus batas dan draf laporan. Pemeriksaan otomatis meliputi pembacaan ulang Parquet, kesamaan ID dan fitur dasar, riwayat referensi tanpa label, dan uji perubahan data masa depan. Tinjau hasil sebelum mencatat verifikasi pribadi di kontribusi.md.
 
+## Tahap 3 — seleksi dan perbandingan LightGBM
+
+Jalankan dari root repo setelah tahap 2. Dependensi yang dikunci untuk Python 3.13 di Windows mencakup paket tahap sebelumnya.
+
+```powershell
+..\.venv\Scripts\python.exe -m pip install -r code\requirements-comparison.txt
+```
+
+Satu perintah untuk membangun ulang seleksi, empat model pembanding, tabel, antrean dan [draf laporan](hasil_tahap3/perbandingan_fraud.md).
+
+```powershell
+..\.venv\Scripts\python.exe -B code\run_features.py --compare
+```
+
+Folder keluaran bawaan `../outputs/comparison/` bisa diganti dengan `--comparison-dir`. Gunakan folder khusus setiap kali hendak menyimpan hasil eksperimen berbeda. Sisakan sekitar 7 GiB untuk matriks kerja sementara dan hasil. Bila sumber data berbeda lokasi, berikan `--fraud` dan `--features-dir` yang menunjuk hasil tahap 2 dari paket yang sama. Proses selesai jika `status.json` memuat `"passed": true`. Uji kode dengan `..\.venv\Scripts\python.exe -B -m unittest discover -s code -v`.
+
+### Menggunakan hasil
+
+| Berkas | Isi |
+|---|---|
+| [scores.csv](hasil_tahap3/scores.csv) dan [daily.csv](hasil_tahap3/daily.csv) | Perbandingan empat set dan hasil setiap hari. Waktu latih dapat berubah antarperangkat. |
+| [paired.csv](hasil_tahap3/paired.csv) | Perubahan jumlah kasus tertangkap dan jumlah hari menang, seri, kalah. |
+| [sets.json](hasil_tahap3/sets.json) | Daftar kolom berurutan untuk A, B, B-kecil dan B-besar. |
+| [importance.csv](hasil_tahap3/importance.csv), [internal.csv](hasil_tahap3/internal.csv) dan [filter.csv](hasil_tahap3/filter.csv) | Peringkat gain, evaluasi hari 141–160 dan keputusan penyaringan 535 kandidat. |
+| `settings.json` dan `selection.json` | Parameter, versi, waktu, ringkasan pelatihan internal dan pilihan 75 fitur. |
+| `A.txt`, `B.txt`, `B-kecil.txt`, `B-besar.txt` | Booster lokal yang bisa dilatih ulang dengan perintah di atas. Belum ada refit atau prediksi uji. |
+| `<set>.parquet`, `queue.parquet` dan `examples.csv` | Semua prediksi validasi, antrean 250 per hari per model, dan kontribusi lokal dua contoh kesalahan. Tetap di luar Git. |
+
+Kolom dasar diambil dari berkas B tahap 2. Kolom tambahan B-besar dan sebagian B-kecil memakai riwayat bawaan dari Parquet dosen. `fraud_matrix.py` memeriksa identitas baris dan target sebelum menyatukan kolom. `sets.json` mengatur urutan saat membangun matriks. Tidak ada pemilihan fitur dari validasi akhir. Jumlah pohon internal hanya menentukan peringkat gain. Semua pembanding memakai 160 pohon dan seed 42. Perbedaan kecil sebaiknya diperiksa lagi pada eksperimen model final kelompok.
+
+### Verifikasi dan rujukan tahap 3
+
+OpenAI Codex membantu menyusun dan menjalankan eksperimen, pemeriksaan terpisah dan draf analisis. Pemeriksaan otomatis memakai NumPy untuk menyusun ulang peringkat dan AP dari file prediksi, mencocokkan ID serta label sumber, dan memuat ulang model terbaik untuk menguji satu hari penuh. Anggota kelompok tetap perlu meninjau hasil dan menyertakan tautan PR yang benar-benar sudah digabung di kontribusi.md.
+
+- Pedoman dosen dalam `Fraud_Mahasiswa.zip`, terutama `TUGAS.md`, `fitur.csv` dan `Mulai_Fraud.ipynb`.
+- [LightGBM Sequence](https://lightgbm.readthedocs.io/en/stable/pythonapi/lightgbm.Sequence.html) untuk akses matriks per bagian.
+- [LightGBM Booster](https://lightgbm.readthedocs.io/en/stable/pythonapi/lightgbm.Booster.html) untuk gain, prediksi dan kontribusi lokal.
+- [Average precision scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) untuk definisi dan perhitungan AP.
+
 ## Pemetaan yang disetujui
 
 ### Tugas 1
@@ -118,7 +157,7 @@ Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan
 
 1. Audit nilai, ID, distribusi label dan -1 per kolom sudah selesai.
 2. Set A dan B selesai. Sebanyak 100 transaksi acak telah diperiksa terhadap riwayat sebelum waktunya.
-3. Seleksi hanya dari data latih dengan pembagian internal hari 1–140 dan 141–160. Bandingkan set A, B, kecil dan besar pada validasi yang sama dengan LightGBM tetap.
+3. Seleksi internal dan perbandingan empat set dengan LightGBM pada validasi yang sama selesai.
 4. Rekonsiliasi jumlah pesanan, total pembayaran dan interaksi sebelum serta sesudah join.
 5. Buat RFM dan minimal 20 fitur dari tiga sumber, lalu bandingkan data berskala, PCA dan UMAP atau Factor Analysis.
 6. Integrasikan perintah, kamus fitur, bukti hasil, draf laporan dan kontribusi lewat PR dari fork.
