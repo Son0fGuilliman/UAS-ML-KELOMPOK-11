@@ -14,7 +14,7 @@ Dokumen kerja UAS Machine Learning 2026. Setiap anggota perlu meninjau catatan a
 | 5 | RFM, 38 kandidat fitur, prapemrosesan, PCA dan UMAP | `4328536` · [kamus](code/hasil_tahap5/dictionary.csv) dan [evaluasi](code/hasil_tahap5/quality.csv) |
 | 6 | Integrasi, uji environment bersih, pembaca untuk tim, dokumentasi dan draf laporan | [perintah](code/README.md), [verifikasi](code/hasil_tahap6/verification.json) dan [draf laporan](laporan.pdf) |
 
-**PR yang sudah digabung** untuk tahap 0–6 belum tersedia. Rencana satu PR dari branch `habibie/06-integrasi` ke `main` kelompok dengan Azmi sebagai peninjau. Perbarui baris ini dengan tautan setelah penggabungan.
+**Bukti kontribusi tahap 0–6** dapat ditinjau melalui [PR kelompok #1](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/1). PR ini memuat pekerjaan Habibie dari audit data hingga integrasi pipeline dan draf laporan.
 
 ### Penggunaan AI dan pemeriksaan
 
