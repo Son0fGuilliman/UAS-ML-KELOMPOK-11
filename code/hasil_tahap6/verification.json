@@ -1,0 +1,151 @@
+{
+  "tests": 29,
+  "parquet": {
+    "audit_fraud/signals": 40,
+    "features_fraud": 60,
+    "segment": 3,
+    "comparison": 5,
+    "representations": 18
+  },
+  "csv": {
+    "audit_fraud/ringkasan.csv": 3,
+    "audit_fraud/minus_satu.csv": 16,
+    "features_fraud/leakage_100.csv": 100,
+    "comparison/scores.csv": 4,
+    "comparison/daily.csv": 80,
+    "comparison/examples.csv": 12,
+    "comparison/internal.csv": 4,
+    "comparison/paired.csv": 4,
+    "segment/profiles.csv": 2,
+    "segment/checks.csv": 15,
+    "representations/quality.csv": 8,
+    "representations/dictionary.csv": 38,
+    "representations/540/matched_pca.csv": 1,
+    "representations/630/matched_pca.csv": 1
+  },
+  "json": [
+    "comparison/sets.json",
+    "comparison/selection.json",
+    "features_fraud/feature_sets.json"
+  ],
+  "trustworthiness_checks": [
+    {
+      "cutoff": "540",
+      "feature_set": "full",
+      "method": "pca",
+      "previous": 0.9971887708649468,
+      "current": 0.9971888720283257,
+      "absolute_difference": 1.0116337889609639e-07,
+      "scores_by_threads": {
+        "1": 0.9971888720283257,
+        "2": 0.9971887708649468,
+        "3": 0.9971887708649468,
+        "4": 0.99718878772551,
+        "6": 0.99718878772551,
+        "8": 0.99718878772551,
+        "16": 0.99718878772551
+      }
+    }
+  ],
+  "fraud_first_batch": {
+    "A/train": [
+      4096,
+      96
+    ],
+    "A/validation": [
+      4096,
+      96
+    ],
+    "A/test": [
+      4096,
+      96
+    ],
+    "B/train": [
+      4096,
+      109
+    ],
+    "B/validation": [
+      4096,
+      109
+    ],
+    "B/test": [
+      4096,
+      109
+    ],
+    "B-kecil/train": [
+      4096,
+      75
+    ],
+    "B-kecil/validation": [
+      4096,
+      75
+    ],
+    "B-kecil/test": [
+      4096,
+      75
+    ],
+    "B-besar/train": [
+      4096,
+      535
+    ],
+    "B-besar/validation": [
+      4096,
+      535
+    ],
+    "B-besar/test": [
+      4096,
+      535
+    ]
+  },
+  "customers": {
+    "540/rfm/scaled": [
+      477031,
+      3
+    ],
+    "540/rfm/pca": [
+      477031,
+      2
+    ],
+    "540/rfm/umap": [
+      477031,
+      2
+    ],
+    "540/full/scaled": [
+      477031,
+      37
+    ],
+    "540/full/pca": [
+      477031,
+      16
+    ],
+    "540/full/umap": [
+      477031,
+      5
+    ],
+    "630/rfm/scaled": [
+      500000,
+      3
+    ],
+    "630/rfm/pca": [
+      500000,
+      2
+    ],
+    "630/rfm/umap": [
+      500000,
+      2
+    ],
+    "630/full/scaled": [
+      500000,
+      36
+    ],
+    "630/full/pca": [
+      500000,
+      16
+    ],
+    "630/full/umap": [
+      500000,
+      5
+    ]
+  },
+  "passed": true
+}

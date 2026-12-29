@@ -1,0 +1,39 @@
+feature,source,definition,empty,transform,imputed,median,cap,clipped,mean,scale,state,closest,correlation
+recency,transactions,Hari sejak pembelian terakhir,cutoff + 1,log1p,0,,,0,3.182588182038328,1.5370112383658954,keep,"",0.0
+frequency,transactions,Jumlah pesanan,0,p99.5 + log1p,0,,94.0,2318,2.535193906059612,0.9485966635257632,keep,recency,-0.5536968180824299
+monetary,transactions,Total pembayaran termasuk ongkir (Rp),0,p99.5 + log1p,0,,27701089.999999896,2386,14.028155593823664,2.8549583423231883,keep,frequency,0.7589646741316601
+no_orders,transactions,1 bila tanpa pesanan,1,langsung,0,,,0,0.03360787873324794,0.1802176162863466,keep,monetary,-0.9163147109259224
+no_sessions,browsing_history,1 bila tanpa sesi,1,langsung,0,,,0,0.02781160972766969,0.16443273424672664,keep,monetary,-0.4542696516521436
+no_reviews,customer_reviews,1 bila tanpa ulasan,1,langsung,0,,,0,0.2688022371711692,0.4433368859725718,keep,frequency,-0.573391763616141
+new_account,customers,1 bila usia pengamatan maksimal 30 hari,wajib ada,langsung,0,,,0,0.016212782817049624,0.12629302629408565,keep,no_sessions,0.4668620427970309
+short_history,customers,1 bila dua jendela 90 hari belum lengkap,wajib ada,langsung,0,,,0,0.10253840945347367,0.30335504617470466,keep,monetary,-0.5099694041371812
+age_days,customers,Lama teramati termasuk hari daftar,wajib ada,log1p,0,,,0,5.965056701566884,0.6806359265757986,keep,short_history,-0.8444985451628791
+orders_30d,transactions,Pesanan per 30 hari teramati,0,p99.5 + log1p,0,,6.402073170731651,2386,0.6919769067736171,0.4030551550198647,keep,frequency,0.8189201766910772
+spend_30d,transactions,Pembayaran per 30 hari teramati (Rp),0,p99.5 + log1p,0,,1867542.97619047,2386,11.48949626965704,2.384391500716016,keep,monetary,0.9792661352511951
+buy_day_share,transactions,Hari pembelian dibagi hari teramati,0,p99.5 + log1p,0,,0.18703703703703703,2384,0.03659515129202595,0.029525617964505767,keep,orders_30d,0.9728817128309122
+avg_bill,transactions,Pembayaran rata-rata per pesanan (Rp),0,p99.5 + log1p,0,,734346.5909090883,2386,11.606981724969112,2.235064060067789,keep,no_orders,-0.9684410411781824
+max_bill,transactions,Pembayaran terbesar satu pesanan (Rp),0,p99.5 + log1p,0,,2565000.0,2380,12.523170928910117,2.455381480578118,correlated,avg_bill,0.9850205830720499
+avg_units,transactions,Unit per pesanan,0,p99.5 + log1p,0,,4.5,2339,0.879874970739811,0.2445484472301187,keep,avg_bill,0.7061861856012905
+category_count,transactions + products,Kategori berbeda yang dibeli,0,log1p,0,,,0,1.7131324847401745,0.7010771791439129,keep,frequency,0.8156392283447429
+voucher_share,transactions,Proporsi pesanan memakai voucher,0,langsung,0,,,0,0.38896972751540415,0.30236774806827255,keep,no_orders,-0.2398966578765071
+discount_share,transactions,Diskon dibagi subtotal produk,0,langsung,0,,,0,0.05225564726231608,0.0522033737040349,keep,voucher_share,0.8926345295526371
+shipping_share,transactions,Ongkir dibagi pembayaran,0,langsung,0,,,0,0.06719940436651552,0.04837990215563896,keep,no_orders,-0.25902656025025456
+night_share,transactions,Proporsi pesanan pukul 00.00–05.59,0,langsung,0,,,0,0.06703141805779059,0.11469027660091735,keep,category_count,0.13777748363100129
+mean_gap_days,transactions,Rentang hari pembelian dibagi jumlah pesanan dikurangi satu,median nilai teramati,p99.5 + log1p,30979,26.77777777777778,227.0,2375,3.349568363561327,0.6961963808730068,keep,orders_30d,-0.809900611302804
+orders_trend,transactions,Perubahan relatif jumlah pesanan dua jendela,0,langsung,0,,,0,-0.029056666340524707,0.49950370418457696,keep,recency,-0.3140510739929653
+spend_trend,transactions,Perubahan relatif pembayaran dua jendela,0,langsung,0,,,0,-0.029041782141936288,0.5433722236601293,keep,orders_trend,0.9188910616331248
+app_recency,browsing_history,Hari sejak sesi terakhir,cutoff + 1,log1p,0,,,0,3.086800048123015,1.4650022625827794,keep,no_sessions,0.3704221837225266
+session_count,browsing_history,Jumlah sesi unik,0,p99.5 + log1p,0,,85.0,2243,2.5480599254151772,0.8880533174603373,keep,age_days,0.602595970135118
+sessions_30d,browsing_history,Sesi per 30 hari teramati,0,p99.5 + log1p,0,,5.593220338983051,2385,0.6860168997386747,0.36954549175738544,keep,session_count,0.7984308098850458
+active_day_share,browsing_history,Hari aktif dibagi hari teramati,0,p99.5 + log1p,0,,0.16891891891891891,2385,0.035674428249271056,0.026822537034754936,keep,sessions_30d,0.9744562818878816
+events_per_session,browsing_history,Jumlah interaksi per sesi,0,langsung,0,,,0,1.5432367775651243,0.3666914687132233,keep,no_sessions,-0.7118190500518425
+seconds_per_session,browsing_history,Rata-rata detik interaksi per sesi,0,p99.5 + log1p,0,,123.37329545454519,2386,3.767343283691108,0.7185278441296008,keep,no_sessions,-0.8868076703835194
+cart_view_ratio,browsing_history,Tambah ke keranjang per tampilan,0,langsung,0,,,0,0.3175330238313536,0.21986694450434283,keep,events_per_session,0.6977678582442034
+wishlist_view_ratio,browsing_history,Simpan ke daftar keinginan per tampilan,0,langsung,0,,,0,0.20985055529558075,0.16315611212827505,keep,events_per_session,0.3686514748172179
+share_view_ratio,browsing_history,Bagikan produk per tampilan,0,langsung,0,,,0,0.043664808165627324,0.07993131369437001,keep,events_per_session,0.4514036618408353
+sessions_trend,browsing_history,Perubahan relatif jumlah sesi dua jendela,0,langsung,0,,,0,-0.021001077460953376,0.4969902201033836,keep,app_recency,-0.32780854782529634
+review_count,customer_reviews,Jumlah ulasan masuk,0,p99.5 + log1p,0,,22.0,2084,1.0078165672603994,0.8003365497230013,keep,no_reviews,-0.7634979145395269
+mean_stars,customer_reviews,Rata-rata bintang dari ulasan teramati,median nilai teramati,langsung,128227,4.0,,0,4.087442337869331,0.5533328633302801,keep,review_count,0.09603161862074285
+low_star_share,customer_reviews,Proporsi ulasan berbintang 1 atau 2,0,langsung,0,,,0,0.03715200817009363,0.13577750228235375,keep,mean_stars,-0.5494033269592545
+review_rate,customer_reviews + transactions,Proporsi pesanan dengan ulasan teramati,0,langsung,0,,,0,0.15337673370618,0.15533832889108615,keep,review_count,0.629850021377108
+review_recency,customer_reviews,Hari sejak ulasan terakhir masuk,cutoff + 1,log1p,0,,,0,4.852255310121299,1.4446834241672235,keep,review_count,-0.7013382972435136

@@ -1,0 +1,5 @@
+baseline,candidate,delta_tp,delta_pp,wins,ties,losses
+A,B,18,0.3189792663476874,10,2,8
+B,B-kecil,-7,-0.1240474924685451,7,4,9
+B,B-besar,29,0.5139110402268297,13,2,5
+B-kecil,B-besar,36,0.6379585326953748,13,3,4

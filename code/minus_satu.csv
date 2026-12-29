@@ -1,0 +1,17 @@
+column,train_minus_one,train_pct,validation_minus_one,validation_pct,test_minus_one,test_pct,train_median,lightgbm,logistic,reason
+signal_01,77172,1.9293,9617,1.9234,9619,1.9238,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_02,129670,3.24175,16164,3.2328,16028,3.2056,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_03,181168,4.5292,22907,4.5814,22713,4.5426,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_04,234192,5.8548,29022,5.8044,28920,5.784,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_05,286599,7.164975,35691,7.1382,35776,7.1552,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_06,336667,8.416675,42284,8.4568,42077,8.4154,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_07,77285,1.932125,9821,1.9642,9635,1.927,48.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_08,129283,3.232075,16145,3.229,16140,3.228,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_09,181184,4.5296,22600,4.52,22719,4.5438,48.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_10,233499,5.837475,29080,5.816,29060,5.812,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_11,285432,7.1358,35680,7.136,35753,7.1506,48.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_12,337447,8.436175,42501,8.5002,42593,8.5186,49.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_13,77307,1.932675,9590,1.918,9521,1.9042,48.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_14,129156,3.2289,16295,3.259,16100,3.22,48.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_15,181688,4.5422,22832,4.5664,22893,4.5786,48.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.
+signal_16,234053,5.851325,29341,5.8682,29399,5.8798,48.0,NaN + indikator,median latih + indikator,Indeks sesi anonim 0 sampai 100. Nilai -1 berarti tidak tersedia.

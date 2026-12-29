@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "fit_sample": 12000,
+  "check_sample": 2000,
+  "batch_size": 25000,
+  "python": "3.13.0",
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "os": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.5",
+  "polars": "2.2.0",
+  "sklearn": "1.10.0",
+  "umap": "0.6.1",
+  "seconds": 565.804,
+  "peak_mib": 1941.4
+}
