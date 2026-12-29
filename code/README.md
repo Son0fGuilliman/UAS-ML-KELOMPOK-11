@@ -40,6 +40,8 @@ Perintah ini menjalankan tes, membangun fitur, melatih semua model, memeriksa ti
 
 Seed utama 42. Ulangan stabilitas segmen memakai seed 42 sampai 49. Lihat [pipeline.json](hasil_kelompok/pipeline.json) untuk waktu tiap tahap dan mesin yang dipakai.
 
+Jalan bersih pada 29 Desember 2026 memerlukan 71 menit. Kedua CSV prediksi sama byte demi byte dengan hasil sebelumnya di laptop yang sama. Pada `cluster.csv`, 16 dari 500.000 pelanggan berbeda (ARI 0,9999). Label KMeans sedikit bergantung pada jumlah thread CPU karena urutan penjumlahan pecahan. Pada segmen hari 540, dua ulangan dengan 12 thread sama persis dengan jalan bersih, 6 thread mengubah 13 dan 1 thread mengubah 548 dari 477.031 pelanggan.
+
 ### Modul pemodelan
 
 | Berkas | Isi |
@@ -134,7 +136,7 @@ print(len(customer_ids), Z.shape)
 
 - Fraud mendukung `A`, `B`, `B-kecil`, `B-besar` dan periode `train`, `validation`, `test`. Pembaca mengembalikan semua baris jika iterasi diteruskan. Pembanding tahap 3 menggunakan sampel latih tersendiri. Simpan `meta["event_id"]` untuk pencocokan. Gunakan uji hanya setelah desain akhir dikunci. Untuk regresi logistik, pelajari imputasi dan standardisasi dari latih.
 - Segmentasi mendukung hari 540 atau 630, set `rfm` atau `full`, metode `scaled`, `pca` atau `umap`. Fit clustering pada matriks tanpa ID. Gunakan ID untuk menghubungkan label dengan profil dan evaluasi. Hari 630 dipakai untuk pembangunan ulang akhir.
-- Tim masih perlu menyatukan classifier kedua, Tugas 2, clustering, validasi segmen dan tiga CSV dengan perintah kelompok. Isi akhir root pada main harus berupa `code/`, `laporan.pdf`, `kontribusi.md`, `prediksi_klasifikasi.csv`, `prediksi_regresi.csv` dan `cluster.csv`. Periksa ID terhadap template masing-masing sebelum pengumpulan. Simpan ZIP, Parquet, environment, log mentah dan model lokal di luar Git.
+- Classifier kedua, Tugas 2, clustering, validasi segmen dan tiga CSV dibuat oleh `run_kelompok.py`. Isi akhir root pada main harus berupa `code/`, `laporan.pdf`, `kontribusi.md`, `prediksi_klasifikasi.csv`, `prediksi_regresi.csv` dan `cluster.csv`. Periksa ID terhadap template masing-masing sebelum pengumpulan. Simpan ZIP, Parquet, environment, log mentah dan model lokal di luar Git.
 
 ## Menjalankan tahap secara terpisah
 

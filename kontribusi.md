@@ -24,7 +24,28 @@ Pemeriksaan pribadi yang perlu dicatat setelah dilakukan mencakup pencocokan fit
 
 ## Azmi Aziz syah Putra · 101032300216 · @Son0fGuilliman
 
-Kontribusi, tautan PR yang telah digabung, penggunaan AI dan cara verifikasi perlu dikonfirmasi oleh Azmi. Dokumen ini belum mencatat persetujuan atau hasil kerja atas namanya.
+| Bagian | Pekerjaan | Bukti yang dapat diperiksa |
+|---|---|---|
+| Review | Memeriksa, menyetujui dan menggabungkan PR #1. Pipeline fitur dijalankan ulang di komputer kedua dan hasilnya dicocokkan. | [PR kelompok #1](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/1) |
+| Tugas 1 | Regresi logistik, LightGBM dengan semua fraud latih, gabungan keduanya, simulasi kuota, analisis kesalahan dan `prediksi_klasifikasi.csv` | [kode](code/fraud_models.py) · [skor](code/hasil_kelompok/fraud/scores.csv) |
+| Tugas 2 | Fitur dari satu titik asal, pembanding rata-rata empat pekan, Ridge, LightGBM, ablasi, analisis kesalahan dan `prediksi_regresi.csv` | [fitur](code/retail_features.py) · [model](code/retail_models.py) · [skor](code/hasil_kelompok/retail/scores.csv) |
+| Tugas 3 | 23 fitur kebiasaan dan aktivitas, tiga algoritme pada sembilan representasi, stabilitas, validasi hari 541-630, nama dan tindakan segmen, `cluster.csv` | [kode](code/segment_models.py) · [tindakan](code/segment_actions.py) · [jumlah segmen](code/hasil_kelompok/segment/counts.csv) |
+| Gabungan | Satu perintah untuk semua hasil, tes, laporan tiga tugas dan README | [perintah](code/run_kelompok.py) · [tes](code/test_models.py) · [laporan](laporan.pdf) |
+
+**Bukti kontribusi** ada pada [PR kelompok #2](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/2).
+
+### Penggunaan AI dan pemeriksaan
+
+Claude Code (Anthropic) dipakai untuk memeriksa PR #1, menulis dan menjalankan kode pemodelan di atas, membandingkan eksperimen, serta menyusun draf laporan, README dan catatan ini.
+
+Hasilnya diperiksa dengan cara berikut.
+
+- Tes otomatis mengubah penjualan setelah titik asal dan memastikan fitur ritel tidak ikut berubah.
+- Regresi logistik buatan sendiri dicocokkan dengan scikit-learn pada data kecil.
+- ID, jumlah baris, rentang nilai dan format tiga CSV diperiksa terhadap template dosen setiap kali pipeline berjalan.
+- Seluruh pipeline dijalankan dari environment baru. Laporan dan CSV di repo berasal dari proses itu.
+
+Pemeriksaan pribadi oleh Azmi atas kode, angka dan penjelasan di laporan masih terbuka dan perlu dicatat di bawah setelah dilakukan.
 
 ## Peninjauan akhir
 
