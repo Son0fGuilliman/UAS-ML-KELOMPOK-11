@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "best": "LightGBM",
+  "setting": "31 daun",
+  "trees": 400,
+  "refit_rows": 1408000,
+  "refit_seconds": 121.1,
+  "promo_multipliers": [
+    1.1296,
+    1.2787,
+    1.4526,
+    1.6697,
+    1.9352,
+    2.2758,
+    1.3754,
+    1.2764
+  ],
+  "test_week_totals": [
+    1630110.0,
+    1627370.0,
+    1745595.0,
+    1382179.0
+  ],
+  "valid_week_totals": [
+    1313709.0,
+    1366203.0,
+    1707998.0,
+    1715203.0
+  ],
+  "season_last_week": 0.9873144027759931,
+  "seed": 42,
+  "share": 0.5,
+  "python": "3.13.0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "lightgbm": "4.7.0",
+  "seconds": 918.3
+}

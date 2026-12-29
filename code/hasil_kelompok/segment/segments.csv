@@ -1,0 +1,13 @@
+cluster,name,customers,first,second,action,detail,active_90,detectable
+0,Pembeli malam,25418,night_share,orders_30d,Pengingat,"Isi keranjang, dikirim sekitar pukul 21.00. Setengah pesanan mereka terjadi pukul 21-03.",0.902411976711949,0.010423606912081301
+1,"Setia satu kategori, sering",47251,top_category_share,spend_30d,Rekomendasi produk,"Produk baru di kategori favorit, tanpa diskon.",0.9469818376068376,0.005772523176376246
+2,Pembeli harga penuh,47986,voucher_share,cart_view_ratio,Pengingat,"Isi keranjang, dikirim sekitar pukul 17.00, tanpa voucher.",0.8799023629799803,0.008310271745652912
+3,Belum pernah membeli,18224,no_orders,age_days,Voucher,Untuk pembelian pertama.,0.504647825815709,0.020740413644386863
+4,Pembeli borongan,31475,avg_units,orders_30d,Rekomendasi produk,Paket isi banyak dari produk yang pernah dibeli.,0.8221179624664879,0.012070861695248892
+5,"Pemburu voucher, jarang",54161,voucher_share,recency,Voucher,"Untuk belanja kembali, dengan masa berlaku pendek.",0.735812133072407,0.010609247875213218
+6,"Setia satu kategori, jarang",60204,top_category_share,orders_30d,Pengingat,"Isi ulang kategori favorit, lewat pesan karena mereka jarang membuka aplikasi.",0.7391389467314503,0.010021737396750698
+7,Lama tidak aktif,71260,recency,sessions_30d,Tidak dihubungi,Hentikan pesan rutin. Hanya sampel uji yang tetap dikirimi.,0.4368052634741333,0.010404910362405647
+8,Pelanggan inti,24230,orders_30d,spend_30d,Tidak dihubungi,"Tanpa voucher. Mereka sudah membeli, sehingga diskon terutama memotong margin.",0.971748215218527,0.005960890449633663
+9,Pelanggan baru,24376,age_days,orders_30d,Rekomendasi produk,Produk terlaris dari kategori lain setelah pembelian pertama.,0.8422141283331085,0.013075313916544483
+10,Penjelajah aplikasi,57912,sessions_30d,orders_30d,Rekomendasi produk,Alternatif dari produk yang sering dilihat tetapi belum masuk keranjang.,0.7024737685805887,0.010638525323888625
+11,"Pemburu voucher, sering",37503,voucher_share,orders_30d,Voucher,Minimum belanja di atas nilai pesanan biasanya.,0.8982928464593326,0.008740569745893234
