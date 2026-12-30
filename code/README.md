@@ -1,6 +1,39 @@
-# UAS Machine Learning 2026 | Kelompok 11
+# UAS Machine Learning 2026 · Kelompok 11
 
-[Laporan kelompok](../laporan.pdf) memuat ketiga tugas. [Catatan kontribusi](../kontribusi.md) memisahkan pekerjaan tiap anggota. Muhammad Habibie Rabbani mengerjakan audit, fitur dan pembanding LightGBM Tugas 1 serta agregasi, RFM, PCA dan UMAP Tugas 3. Azmi Aziz syah Putra mengerjakan classifier kedua dan prediksi akhir Tugas 1, seluruh Tugas 2, serta clustering dan validasi segmen Tugas 3.
+Kedua proyek ujian kami tersedia di organisasi GitHub [telkom-ml-kelompok-11-2026](https://github.com/telkom-ml-kelompok-11-2026). Untuk memeriksa kode, hasil, dan riwayat pengerjaan, buka **[repo UAS](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11)** atau **[repo UTS](https://github.com/telkom-ml-kelompok-11-2026/UTS-ML-KELOMPOK-11)**.
+
+[Laporan UAS](../laporan.pdf) · [Notebook tiga tugas](UAS_Kelompok_11.ipynb) · [Kontribusi dan bukti PR](../kontribusi.md) · [Cara menjalankan](#satu-perintah-untuk-seluruh-hasil-kelompok)
+
+## Tugas 1 · Menentukan prioritas pemeriksaan pembayaran
+
+Tim pemeriksa hanya bisa meninjau **250 pembayaran per hari**. Kami menggabungkan regresi logistik dan LightGBM untuk memperkirakan peluang penipuan pada setiap transaksi. Model hanya memakai informasi yang tersedia saat pembayaran terjadi. Setiap hari, tim memeriksa 250 transaksi dengan peluang tertinggi.
+
+Selama 20 hari validasi, antrean ini menangkap **1.574 dari 5.643 kasus penipuan** (recall 27,89%). Dari 5.000 pembayaran yang diperiksa, 31,48% terbukti merupakan penipuan. Berkas prediksi memuat peluang untuk seluruh 500.000 pembayaran uji agar tim dapat menyusun antrean harian.
+
+[Prediksi klasifikasi](../prediksi_klasifikasi.csv) · [Perbandingan model](hasil_kelompok/fraud/scores.csv) · [Simulasi antrean](hasil_kelompok/fraud/daily.csv)
+
+## Tugas 2 · Meramalkan penjualan empat pekan di setiap cabang
+
+Sebelum 2 Desember 2024, setiap cabang perlu memperkirakan kebutuhan stok. Kami meramalkan penjualan **1.000 produk di 32 cabang** untuk pekan yang dimulai pada 2, 9, 16, dan 23 Desember. Keempat ramalan dibuat sekaligus dari riwayat penjualan dan rencana harga, diskon, pajangan, serta acara cabang.
+
+Kami mengukur galat dengan membagi jumlah selisih absolut antara ramalan dan penjualan aktual dengan total unit terjual (WAPE). Pada validasi November, WAPE turun dari **38,04%** dengan rata-rata empat pekan terakhir menjadi **24,10%** dengan LightGBM. Berkas akhir memuat 128.000 ramalan, masing-masing untuk satu kombinasi produk, cabang, dan pekan.
+
+[Prediksi penjualan](../prediksi_regresi.csv) · [Perbandingan model](hasil_kelompok/retail/scores.csv) · [Hasil produk lambat dan promosi](hasil_kelompok/retail/slices.csv)
+
+## Tugas 3 · Mengelompokkan pelanggan untuk memilih penawaran
+
+Kami menggabungkan riwayat pesanan, aktivitas aplikasi, dan ulasan untuk membagi **500.000 pelanggan menjadi 10 segmen**, termasuk pelanggan yang belum pernah membeli. Kami merangkum 23 fitur perilaku dengan PCA, lalu memakai K-Means untuk mengelompokkan pelanggan dengan kebiasaan serupa.
+
+Setiap segmen mendapat satu usulan tindakan untuk diuji. Misalnya, pelanggan yang belum pernah membeli dapat menerima voucher pembelian pertama, sedangkan pembeli malam dapat menerima pengingat keranjang sekitar pukul 21.00. Dalam evaluasi 90 hari, skor R² gabungan mencapai **0,241**, dibandingkan **0,129** untuk pengelompokan berdasarkan waktu sejak pembelian terakhir, frekuensi, dan nilai belanja (RFM). Skor ini mengukur kemiripan perilaku dalam segmen. Dampak penawaran masih perlu diuji.
+
+[Label pelanggan](../cluster.csv) · [Profil dan tindakan tiap segmen](hasil_kelompok/segment/segments.csv) · [Evaluasi 90 hari](hasil_kelompok/segment/holdout.csv)
+
+## Anggota dan pembagian tugas
+
+| Nama | NIM | Pekerjaan utama |
+|---|---|---|
+| [Muhammad Habibie Rabbani](https://github.com/mhabibier) | `101032300005` | **Tugas 1** — audit data, fitur riwayat, uji kebocoran data, dan perbandingan awal LightGBM. **Tugas 3** — agregasi, validasi penggabungan data, RFM, PCA, dan UMAP. Integrasi fitur serta notebook kelompok. |
+| [Azmi Aziz syah Putra](https://github.com/Son0fGuilliman) | `101032300216` | **Tugas 1** — model akhir, simulasi antrean, dan prediksi. **Tugas 2** — seluruh proses peramalan dan evaluasi. **Tugas 3** — pemodelan, uji stabilitas, validasi waktu, dan usulan tindakan. Integrasi hasil serta laporan kelompok. |
 
 ## Satu perintah untuk seluruh hasil kelompok
 
