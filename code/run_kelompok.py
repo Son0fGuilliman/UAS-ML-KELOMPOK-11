@@ -103,7 +103,8 @@ def execute(args):
         tables = CODE/"hasil_kelompok"
         for folder in ("fraud", "retail", "segment"):
             (tables/folder).mkdir(parents=True, exist_ok=True)
-            for path in [*(out/folder).glob("*.csv"), out/folder/"status.json", *(out/folder).glob("miss.json")]:
+            for path in [*(out/folder).glob("*.csv"), out/folder/"status.json", *(out/folder).glob("miss.json"),
+                         *(out/folder).glob("selection.json")]:
                 # Tabel ringkas saja. Berkas per baris dan CSV pengumpulan tidak disalin ke sini.
                 if path.stat().st_size < 200000:
                     shutil.copyfile(path, tables/folder/path.name)

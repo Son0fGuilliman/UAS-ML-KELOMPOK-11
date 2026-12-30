@@ -29,7 +29,7 @@ Pemeriksaan pribadi yang perlu dicatat setelah dilakukan mencakup pencocokan fit
 | Review | Memeriksa, menyetujui dan menggabungkan PR #1. Pipeline fitur dijalankan ulang di komputer kedua dan hasilnya dicocokkan. | [PR kelompok #1](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/1) |
 | Tugas 1 | Regresi logistik, LightGBM dengan semua fraud latih, gabungan keduanya, simulasi kuota, analisis kesalahan dan `prediksi_klasifikasi.csv` | [kode](code/fraud_models.py) · [skor](code/hasil_kelompok/fraud/scores.csv) |
 | Tugas 2 | Fitur dari satu titik asal, pembanding rata-rata empat pekan, Ridge, LightGBM, ablasi, analisis kesalahan dan `prediksi_regresi.csv` | [fitur](code/retail_features.py) · [model](code/retail_models.py) · [skor](code/hasil_kelompok/retail/scores.csv) |
-| Tugas 3 | 23 fitur kebiasaan dan aktivitas, tiga algoritme pada sembilan representasi, stabilitas, validasi hari 541-630, nama dan tindakan segmen, `cluster.csv` | [kode](code/segment_models.py) · [tindakan](code/segment_actions.py) · [jumlah segmen](code/hasil_kelompok/segment/counts.csv) |
+| Tugas 3 | 23 fitur kebiasaan dan aktivitas, pemilihan dengan data sampai hari 540, tiga algoritme pada sembilan representasi, stabilitas, penilaian hari 541-630, nama dan tindakan segmen, `cluster.csv` | [kode](code/segment_models.py) · [tindakan](code/segment_actions.py) · [jumlah segmen](code/hasil_kelompok/segment/counts.csv) |
 | Gabungan | Satu perintah untuk semua hasil, tes, laporan tiga tugas dan README | [perintah](code/run_kelompok.py) · [tes](code/test_models.py) · [laporan](laporan.pdf) |
 
 **Bukti kontribusi** ada pada [PR kelompok #2](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/2).

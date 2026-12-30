@@ -50,7 +50,8 @@ Jalan bersih pada 29 Desember 2026 memerlukan 71 menit. Kedua CSV prediksi sama 
 | [retail_features.py](retail_features.py) | Fitur dari satu titik asal. Penjualan setelah titik asal tidak pernah dibaca. |
 | [retail_models.py](retail_models.py) | Pembanding rata-rata empat pekan, Ridge, LightGBM, ablasi, analisis kesalahan, refit dan simulasi stok. |
 | [segment_habits.py](segment_habits.py) | Kebiasaan kategori, jam, harga dan cara bayar. |
-| [segment_models.py](segment_models.py) | Tiga algoritme pada sembilan representasi, stabilitas, validasi hari 541-630 dan `cluster.csv`. |
+| [segment_past.py](segment_past.py) | Snapshot hari 1-450 dan hasil hari 451-540, dicocokkan per pelanggan dengan tabel hari 540. |
+| [segment_models.py](segment_models.py) | Tiga algoritme pada sembilan representasi dan stabilitas, dipilih dengan data sampai hari 540 dan dikunci di `selection.json`. Lalu penilaian hari 541-630, perpindahan dengan model beku dan `cluster.csv`. |
 | [segment_actions.py](segment_actions.py) | Nama, tindakan dan rancangan uji tiap segmen. |
 | [group_report.py](group_report.py), [report_kit.py](report_kit.py) | Laporan PDF. Angka dibaca dari tabel hasil. |
 | [test_models.py](test_models.py) | Uji batas waktu, metrik dan koreksi peluang. |

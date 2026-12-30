@@ -15,7 +15,7 @@ from checks import require
 ID, N = "customer_id", 500000
 PRIOR = 5.0     # Setara lima pesanan (atau sesi, ulasan) dengan perilaku rata-rata.
 
-# orders_trend sengaja tidak dipakai. segment_models menghitung akibatnya bila fitur itu ditambahkan.
+# orders_trend sengaja tidak dipakai. segment_models menguji akibatnya pada data sebelum hari 540.
 ACTIVITY = ["recency", "orders_30d", "spend_30d", "buy_day_share",
             "app_recency", "sessions_30d", "age_days"]
 HABITS = ["top_category_share", "category_spread", "hour_cos", "hour_sin", "night_share",
@@ -59,46 +59,57 @@ def order_counts(source, first_month, last_month):
     return category, sums
 
 
-def shrink(total, count, prior=PRIOR):
+def shrink(total, count, prior=PRIOR, mean=None):
     """(jumlah + prior x rerata populasi) / (hitungan + prior)."""
-    mean = total.sum()/count.sum()
+    mean = total.sum()/count.sum() if mean is None else mean
     return (total+prior*mean)/(count+prior)
 
 
-def category_shape(category, orders):
+def category_shape(category, orders, share=None):
     """Porsi kategori favorit dan sebaran kategori setelah penghalusan ke pangsa populasi."""
-    share = category.sum(0)/category.sum()
+    share = category.sum(0)/category.sum() if share is None else share
     smooth = (category+PRIOR*share)/(orders[:, None]+PRIOR)
     return smooth.max(1), -(smooth*np.log(smooth)).sum(1)
 
 
-def habit_table(raw, counts):
-    """Gabungkan tabel mentah tahap 5 dengan kebiasaan. Baris mengikuti urutan ID pada `raw`."""
+def habit_table(raw, counts, frozen=None):
+    """Gabungkan tabel mentah tahap 5 dengan kebiasaan. Baris mengikuti urutan ID pada `raw`.
+
+    Hasil kedua memuat rerata populasi untuk penghalusan. Berikan kembali lewat `frozen` agar
+    snapshot lain dihaluskan dengan populasi yang sama.
+    """
     category, sums = counts
     at = raw[ID].to_numpy()-1
     category, s = category[at], {k: v[at] for k, v in sums.items()}
     orders = s["orders"]
     require(np.array_equal(orders, raw["frequency"].to_numpy()), "Jumlah pesanan berbeda dari tahap 5")
-    top, spread = category_shape(category, orders)
+    share = category.sum(0)/category.sum() if frozen is None else frozen["share"]
+    means = {} if frozen is None else frozen["means"]
+    top, spread = category_shape(category, orders, share)
     sessions, reviews = raw["session_count"].to_numpy(), raw["review_count"].to_numpy()
 
+    def pull(name, total, count):
+        if frozen is None:
+            means[name] = float(total.sum()/count.sum())
+        return shrink(total, count, mean=means[name])
+
     def ratio(name, count):
-        return shrink(raw[name].fill_null(0).to_numpy()*count, count)
+        return pull(name, raw[name].fill_null(0).to_numpy()*count, count)
 
     columns = {name: np.log1p(raw[name].to_numpy()) for name in ACTIVITY}
     columns.update(
-        top_category_share=top, category_spread=spread, hour_cos=shrink(s["cos"], orders),
-        hour_sin=shrink(s["sin"], orders), night_share=shrink(s["night"], orders),
-        log_price=shrink(s["price"], orders), log_units=shrink(s["units"], orders),
-        voucher_share=shrink(s["voucher"], orders), discount_share=ratio("discount_share", orders),
-        cod_share=shrink(s["cod"], orders), cart_view_ratio=ratio("cart_view_ratio", sessions),
+        top_category_share=top, category_spread=spread, hour_cos=pull("hour_cos", s["cos"], orders),
+        hour_sin=pull("hour_sin", s["sin"], orders), night_share=pull("night_share", s["night"], orders),
+        log_price=pull("log_price", s["price"], orders), log_units=pull("log_units", s["units"], orders),
+        voucher_share=pull("voucher_share", s["voucher"], orders), discount_share=ratio("discount_share", orders),
+        cod_share=pull("cod_share", s["cod"], orders), cart_view_ratio=ratio("cart_view_ratio", sessions),
         wishlist_view_ratio=ratio("wishlist_view_ratio", sessions),
         share_view_ratio=ratio("share_view_ratio", sessions),
         log_dwell=np.log(ratio("seconds_per_session", sessions)),
         mean_stars=ratio("mean_stars", reviews), review_rate=ratio("review_rate", orders))
     x = np.column_stack([columns[name] for name in NAMES]).astype(np.float64)
     require(np.isfinite(x).all(), "Fitur kebiasaan tidak lengkap")
-    return x
+    return x, dict(share=share, means=means)
 
 
 def standardize(x, frozen=None):
@@ -113,7 +124,7 @@ def standardize(x, frozen=None):
 
 
 def future_habits(counts, ids):
-    """Kebiasaan pada jendela evaluasi. Hanya untuk penilaian, tidak pernah menjadi masukan."""
+    """Kebiasaan pada jendela sesudah batas waktu. Hanya untuk penilaian, tidak pernah menjadi masukan."""
     category, sums = counts
     at = ids-1
     orders = sums["orders"][at]
