@@ -7,26 +7,26 @@
   "reused_features": false,
   "steps": {
     "fitur_habibie": {
-      "seconds": 2054.8,
+      "seconds": 1426.6,
       "code": 0
     },
     "ritel": {
-      "seconds": 997.8,
+      "seconds": 1996.7,
       "code": 0,
-      "peak_gb": 1.9800567626953125
+      "peak_gb": 1.9807395935058594
     },
     "fraud": {
-      "seconds": 743.3,
+      "seconds": 1281.1,
       "code": 0,
-      "peak_gb": 5.136341094970703
+      "peak_gb": 5.176368713378906
     },
     "segment": {
-      "seconds": 456.6,
+      "seconds": 558.7,
       "code": 0,
-      "peak_gb": 1.56951904296875
+      "peak_gb": 2.353076934814453
     },
     "laporan": {
-      "seconds": 11.9,
+      "seconds": 17.5,
       "code": 0
     }
   },
@@ -52,9 +52,9 @@
       "rows": 500000,
       "unique_ids": 500000,
       "min": 0.0,
-      "max": 11.0,
-      "bytes": 4484330
+      "max": 9.0,
+      "bytes": 4388915
     }
   ],
-  "seconds": 4267.8
+  "seconds": 5281.8
 }

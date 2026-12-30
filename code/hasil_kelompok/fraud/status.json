@@ -6,7 +6,7 @@
     "features": 109,
     "setting": "rerata log-odds",
     "train_rows": 515915,
-    "train_seconds": 34.2,
+    "train_seconds": 70.5,
     "tp": 1574,
     "fp": 3426,
     "fn": 4069,
@@ -32,7 +32,7 @@
   "setting": "31 daun, laju 0,05",
   "trees": 300,
   "refit_rows": 580994,
-  "refit_seconds": 34.6,
+  "refit_seconds": 44.9,
   "keep": 0.12,
   "seed": 42,
   "train_positives": 40445,
@@ -40,5 +40,5 @@
   "python": "3.13.0",
   "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
   "lightgbm": "4.7.0",
-  "seconds": 733.8
+  "seconds": 1261.1
 }

@@ -1,0 +1,39 @@
+{
+  "selected_on": "hari 1-450 dinilai pada hari 451-540",
+  "feature_set": "Kebiasaan",
+  "method": "PCA",
+  "algorithm": "KMeans",
+  "k": 10,
+  "components": 15,
+  "score": 0.23552704012097322,
+  "customers": 453076,
+  "habit_customers": 219506,
+  "trend": {
+    "without": {
+      "score": 0.2367908278653371,
+      "r2_spending": 0.27946926006447365,
+      "r2_habits": 0.19411239566620053,
+      "r2_orders": 0.3319849926009979,
+      "r2_paid_rp": 0.17959455783768374,
+      "r2_order_days": 0.3268282297547393,
+      "r2_voucher_share": 0.28832227894261936,
+      "r2_log_price": 0.11339100331464047,
+      "r2_hour_cos": 0.2369814719987972,
+      "r2_top_category_share": 0.13775482840874514,
+      "same": 0.7288865444208036
+    },
+    "with": {
+      "score": 0.23760026955051694,
+      "r2_spending": 0.28003590715900994,
+      "r2_habits": 0.19516463194202396,
+      "r2_orders": 0.3338750787481645,
+      "r2_paid_rp": 0.17750002915073682,
+      "r2_order_days": 0.3287326135781285,
+      "r2_voucher_share": 0.2920741934884275,
+      "r2_log_price": 0.12562472349455028,
+      "r2_hour_cos": 0.23267328102509877,
+      "r2_top_category_share": 0.1302863297600193,
+      "same": 0.6139389418110869
+    }
+  }
+}

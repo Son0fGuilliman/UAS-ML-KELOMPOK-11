@@ -40,7 +40,7 @@ Perintah ini menjalankan tes, membangun fitur, melatih semua model, memeriksa ti
 
 Seed utama 42. Ulangan stabilitas segmen memakai seed 42 sampai 49. Lihat [pipeline.json](hasil_kelompok/pipeline.json) untuk waktu tiap tahap dan mesin yang dipakai.
 
-Jalan bersih pada 29 Desember 2026 memerlukan 71 menit. Kedua CSV prediksi sama byte demi byte dengan hasil sebelumnya di laptop yang sama. Pada `cluster.csv`, 16 dari 500.000 pelanggan berbeda (ARI 0,9999). Label KMeans sedikit bergantung pada jumlah thread CPU karena urutan penjumlahan pecahan. Pada segmen hari 540, dua ulangan dengan 12 thread sama persis dengan jalan bersih, 6 thread mengubah 13 dan 1 thread mengubah 548 dari 477.031 pelanggan.
+Jalan bersih pada 30 Desember 2026 memerlukan 88 menit di laptop yang juga dipakai untuk pekerjaan lain dan sempat standby. Jalan 29 Desember, sebelum revisi Tugas 3, memerlukan 71 menit. Waktu per model karena itu hanya perkiraan. Kedua CSV prediksi sama byte demi byte pada semua jalan di laptop yang sama. Pada `cluster.csv`, 3 dari 500.000 pelanggan berbeda antara dua jalan bersih 30 Desember. Label KMeans sedikit bergantung pada urutan penjumlahan pecahan antar-thread CPU.
 
 ### Modul pemodelan
 

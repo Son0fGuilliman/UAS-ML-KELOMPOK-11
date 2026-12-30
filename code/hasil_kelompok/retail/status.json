@@ -4,7 +4,7 @@
   "setting": "31 daun",
   "trees": 400,
   "refit_rows": 1408000,
-  "refit_seconds": 121.1,
+  "refit_seconds": 236.5,
   "promo_multipliers": [
     1.1296,
     1.2787,
@@ -33,5 +33,5 @@
   "python": "3.13.0",
   "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
   "lightgbm": "4.7.0",
-  "seconds": 918.3
+  "seconds": 1898.5
 }

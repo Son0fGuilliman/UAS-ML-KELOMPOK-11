@@ -184,9 +184,10 @@ def fraud_scores(c, d):
     p.table(["Model", "Set", "Fitur", "Baris latih", "Detik", "TP", "FP", "FN", "Recall", "Precision", "AP"], table,
             [19, 11, 8, 14, 8, 8, 8, 8, 11, 12, 9.5], 8.4, 14, (0, 1))
     p.small(f"TP, FP dan FN dihitung pada 5.000 pemeriksaan. Perangkat: {HARDWARE}. LightGBM awal: 31 daun, laju 0,075, 160 pohon. "
-            f"Regresi logistik: L2 20, metode Newton. LightGBM: {f['setting']}, {f['trees']} pohon. Gabungan: rerata log-odds kedua model dengan bobot sama. [2, 3]")
+            f"Regresi logistik: L2 20, metode Newton. LightGBM: {f['setting']}, {f['trees']} pohon. Gabungan: rerata log-odds kedua model dengan bobot sama. "
+            "Detik hanya perkiraan karena laptop juga dipakai (regresi logistik A: 21 detik pada 29 Desember). [2, 3]")
     p.head("Seberapa pasti selisihnya?")
-    p.para("Hari validasi diambil ulang 5.000 kali dengan pengembalian. Selisih positif berarti model kedua menemukan lebih banyak fraud.")
+    p.para("Hari validasi diambil ulang 5.000 kali. Selisih positif berarti model kedua menemukan lebih banyak fraud.")
     p.table(["Model pertama", "Model kedua", "Selisih TP", "Selang 95%"],
             [[g["first"], g["second"], signed(g["tp_gap"], 0), f"{fmt(g['low'])} sampai {fmt(g['high'])}"] for g in d["gaps"]],
             [34, 34, 14, 18], 8.8, 14, (0, 1))
@@ -201,7 +202,7 @@ def fraud_scores(c, d):
     algo, wide, mix = g["Regresi logistik B", "LightGBM B"], g["Regresi logistik B-besar", "LightGBM B-besar"], g["LightGBM B", "Gabungan B"]
     p.para(f"Mengganti algoritme. LightGBM menemukan {signed(algo['tp_gap'], 0)} kasus dibanding regresi logistik pada B dan {signed(wide['tp_gap'], 0)} pada B-besar. Kedua selang tidak memuat nol, "
            f"sehingga inilah satu-satunya perbedaan yang jelas. Gabungan pada B menambah {signed(mix['tp_gap'], 0)} lagi, yang belum pasti.")
-    p.note(f"Pilihan akhir adalah {label(best)}. Recall tertinggi, hanya {best['features']} fitur, dan total waktu latih {fmt(best['train_seconds'], 0)} detik. "
+    p.note(f"Pilihan akhir adalah {label(best)}. Recall tertinggi, hanya {best['features']} fitur, dan total waktu latih sekitar {fmt(best['train_seconds'], 0)} detik. "
            "Keunggulannya atas model terdekat belum tentu terulang pada hari 181-200.")
     p.finish()
 
@@ -536,7 +537,7 @@ def closing(c, d):
     p.head("Menjalankan ulang")
     p.note("python -B code/run_kelompok.py")
     p.para(f"Letakkan tiga ZIP dosen di ../datasets dan pasang code/requirements.txt pada Python {v['python']}. Perintah ini menjalankan tes, membuat fitur, melatih semua model, memeriksa tiga CSV terhadap template, lalu membuat tabel dan laporan ini. "
-           f"Seed utama 42. Perangkat acuan: {HARDWARE}. LightGBM {v['lightgbm']}, scikit-learn {v['sklearn']}, Polars {v['polars']}, NumPy {v['numpy']}, umap-learn {v['umap']}. Perangkat lain dapat memberi selisih kecil karena urutan operasi pecahan.")
+           f"Seed utama 42. Perangkat acuan: {HARDWARE}. LightGBM {v['lightgbm']}, scikit-learn {v['sklearn']}, Polars {v['polars']}, NumPy {v['numpy']}, umap-learn {v['umap']}. Perangkat lain dapat memberi selisih kecil karena urutan operasi pecahan. Menit di bawah adalah waktu jam dinding, termasuk saat laptop dipakai atau standby.")
     if d["timing"]:
         p.table(["Tahap", "Menit", "Puncak RAM"], [[x["name"], fmt(x["seconds"]/60, 1), (fmt(x["peak_gb"], 1)+" GB") if x.get("peak_gb") else "-"] for x in d["timing"]], [50, 25, 25], 9, 16)
     p.head("Keterbatasan yang tersisa")
