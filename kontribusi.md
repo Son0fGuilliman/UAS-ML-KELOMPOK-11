@@ -60,8 +60,8 @@ Azmi mencatat pemeriksaan ulang bagian Habibie dan persetujuannya pada PR #1. Ve
 - [x] PR #1 dan PR #2 telah digabung ke main repository kelompok.
 - [x] Fork Habibie dan main repository lokal disinkronkan dengan main kelompok.
 - [x] Repository kelompok, berkas pengumpulan dan kedua PR dapat diakses secara publik oleh dosen.
-- [ ] Azmi menyinkronkan main fork pribadinya dengan main kelompok.
+- [x] Azmi menyinkronkan main fork pribadinya dengan main kelompok.
 
 Peninjauan anggota dicatat berdasarkan aktivitas GitHub yang ditautkan di atas. Catatan ini membedakan pemeriksaan otomatis dan review yang dilakukan melalui akun anggota.
 
-Sinkronisasi fork Azmi masih memerlukan tindakan dari akun Azmi. Saat audit, akun mhabibier memiliki akses baca tanpa izin push pada fork Son0fGuilliman/UAS-ML-KELOMPOK-11. Dari halaman fork tersebut, Azmi dapat memilih Sync fork lalu Update branch.
+Fork Azmi disinkronkan pada 30 Desember 2026 sampai commit `e658705`. Kedua fork perlu disinkronkan sekali lagi setelah perubahan catatan ini digabung.
