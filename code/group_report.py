@@ -64,19 +64,21 @@ def opening(c, d):
     best, retail_best = f["best"], find(d["retail_scores"], model=r["best"])
     baseline = find(d["retail_scores"], model="Rerata 4 pekan")
     p = Sheet(c, 1, "Laporan UAS Machine Learning 2026", "Fraud, permintaan toko dan segmen pelanggan")
-    p.wrapped(["Nama", "NIM", "Bagian"], [
+    p.wrapped("Anggota dan pembagian tugas Kelompok 11",
+              ["Nama", "NIM", "Bagian"], [
         ["Muhammad Habibie Rabbani", "101032300005", "Audit, fitur dan pembanding LightGBM Tugas 1. Agregasi, RFM, PCA dan UMAP Tugas 3."],
         ["Azmi Aziz syah Putra", "101032300216", "Classifier kedua dan prediksi akhir Tugas 1. Seluruh Tugas 2. Clustering, stabilitas dan tindakan Tugas 3."]],
         [30, 16, 54])
     p.head("Hasil utama")
-    p.wrapped(["Tugas", "Model akhir", "Metrik utama", "Hasil validasi", "Pembanding"], [
+    p.wrapped("Ringkasan hasil validasi ketiga tugas",
+              ["Tugas", "Model akhir", "Metrik utama", "Hasil validasi", "Pembanding"], [
         ["1. Fraud", f"Rerata log-odds regresi logistik dan LightGBM, Set {best['feature_set']} ({best['features']} fitur)",
          "Recall pada 250 pemeriksaan per hari", f"{pct(best['recall'])} ({fmt(best['tp'])} dari {fmt(best['tp']+best['fn'])} fraud)",
          f"Acak 1,00%. LightGBM tahap awal {pct(top(d['early'], 'recall')['recall'])}"],
         ["2. Ritel", f"{r['best']}, {retail_best['features']} fitur, {r['trees']} pohon", "WAPE empat pekan",
          fmt(retail_best["wape"], 2)+"%", f"Rerata empat pekan {fmt(baseline['wape'], 2)}%"],
         ["3. Segmen", f"{s['algorithm']} pada {len(d['habit_names'])} fitur{reduced(s)}, {s['k']} segmen",
-         "R2 masa depan gabungan", fmt(s["score"]["score"], 3), f"RFM dengan {s['k']} segmen {fmt(s['rfm']['score'], 3)}"]],
+         "R² masa depan gabungan", fmt(s["score"]["score"], 3), f"RFM dengan {s['k']} segmen {fmt(s['rfm']['score'], 3)}"]],
         [11, 30, 21, 20, 22])
     p.head("Yang perlu diketahui sebelum memakai hasil ini")
     gap = find(d["gaps"], first="LightGBM A", second="LightGBM B")
@@ -102,7 +104,8 @@ def fraud_data(c, d):
     p = Sheet(c, 2, "Tugas 1    /    Data dan pembagian waktu", "Data dan informasi yang tersedia saat pembayaran")
     p.para("Pertanyaannya adalah 250 pembayaran mana yang diperiksa tiap hari. Setiap pembayaran diberi peluang fraud memakai "
            "informasi yang ada pada detik pembayaran itu terjadi. [1]")
-    p.table(["Periode", "Hari", "Transaksi", "Fraud", "Proporsi", "Ada sinyal -1"],
+    p.table("Distribusi transaksi dan kasus fraud menurut periode",
+            ["Periode", "Hari", "Transaksi", "Fraud", "Proporsi", "Ada sinyal -1"],
             [[name, f"{r['first_day']}-{r['last_day']}", fmt(r["rows"]), fmt(r["fraud"]) if r["fraud"] else "-",
               fmt(r["fraud_pct"], 3)+"%" if r["fraud"] else "-", fmt(r["affected_pct"], 1)+"%"]
              for name, r in zip(["Latih", "Validasi", "Uji"], rates)], [15, 13, 19, 14, 18, 21])
@@ -118,7 +121,8 @@ def fraud_data(c, d):
            "LightGBM menerima NaN. Regresi logistik menerima median latih. Keduanya mendapat 16 indikator hilang.")
     p.head("Set fitur")
     by = {r["model"]: r for r in d["early"]}
-    p.wrapped(["Set", "Fitur", "Isi"], [
+    p.wrapped("Kelompok fitur untuk deteksi fraud",
+              ["Set", "Fitur", "Isi"], [
         ["A", by["A"]["features"], "80 fitur transaksi dan profil, ditambah 16 indikator sinyal hilang."],
         ["B", by["B"]["features"], "A ditambah 13 fitur riwayat akun buatan sendiri: jumlah dan nominal 1 jam, 24 jam, 7 hari, 30 hari, jeda, rasio nominal, merchant baru, perangkat baru."],
         ["B-kecil", by["B-kecil"]["features"], "Peringkat gain LightGBM pada hari 1-140, dengan jumlah pohon ditentukan pada hari 141-160. Fitur berkorelasi di atas 0,98 dibuang lebih dahulu."],
@@ -164,7 +168,8 @@ def fraud_metric(c, d):
            "sehingga recall@250 tetap menjadi penentu.")
     p.head("Urutan pemilihan")
     trials = d["fraud_tuning"]
-    p.wrapped(["Langkah", "Data", "Keputusan"], [
+    p.wrapped("Tahapan pemilihan model dan fitur",
+              ["Langkah", "Data", "Keputusan"], [
         ["Pengaturan LightGBM", "Latih hari 1-140, nilai hari 141-160", f"{len({r['setting'] for r in trials})} pengaturan dan beberapa jumlah pohon. Terpilih {f['setting']}, {f['trees']} pohon (recall {pct(top(trials, 'recall')['recall'])})."],
         ["Fitur B-kecil", "Hari 1-160 saja", "75 fitur dipilih sebelum validasi dibuka."],
         ["Set fitur dan algoritme", "Latih hari 1-160, nilai hari 161-180", f"Recall@250 terbesar, yaitu {chosen}."],
@@ -181,14 +186,16 @@ def fraud_scores(c, d):
     for model in ("Regresi logistik", "LightGBM", "Gabungan"):
         table += [[model, r["feature_set"], r["features"], fmt(r["train_rows"]), fmt(r["train_seconds"], 0), fmt(r["tp"]), fmt(r["fp"]), fmt(r["fn"]),
                    pct(r["recall"]), pct(r["precision"]), fmt(r["ap"], 4)] for r in rows if r["model"] == model]
-    p.table(["Model", "Set", "Fitur", "Baris latih", "Detik", "TP", "FP", "FN", "Recall", "Precision", "AP"], table,
+    p.table("Perbandingan model pada validasi hari 161–180",
+            ["Model", "Set", "Fitur", "Baris latih", "Detik", "TP", "FP", "FN", "Recall", "Precision", "AP"], table,
             [19, 11, 8, 14, 8, 8, 8, 8, 11, 12, 9.5], left=(0, 1))
     p.small(f"TP, FP dan FN dihitung pada 5.000 pemeriksaan. Perangkat: {HARDWARE}. LightGBM awal: 31 daun, laju 0,075, 160 pohon. "
             f"Regresi logistik: L2 20, metode Newton. LightGBM: {f['setting']}, {f['trees']} pohon. Gabungan: rerata log-odds kedua model dengan bobot sama. "
             "Detik hanya perkiraan karena laptop juga dipakai (regresi logistik A: 21 detik pada 29 Desember). [2, 3]")
     p.head("Seberapa pasti selisihnya?")
     p.para("Hari validasi diambil ulang 5.000 kali. Selisih positif berarti model kedua menemukan lebih banyak fraud.")
-    p.table(["Model pertama", "Model kedua", "Selisih TP", "Selang 95%"],
+    p.table("Selisih jumlah fraud yang terdeteksi dan selang kepercayaan 95%",
+            ["Model pertama", "Model kedua", "Selisih TP", "Selang 95%"],
             [[g["first"], g["second"], signed(g["tp_gap"], 0), f"{fmt(g['low'])} sampai {fmt(g['high'])}"] for g in d["gaps"]],
             [34, 34, 14, 18], left=(0, 1))
     g = {(r["first"], r["second"]): r for r in d["gaps"]}
@@ -215,14 +222,16 @@ def fraud_queue(c, d):
     p = Sheet(c, 5, "Tugas 1    /    Simulasi antrean", "Antrean 250 pembayaran selama 20 hari")
     p.para(f"Angka berasal dari {label(best)}. Recall harian berkisar dari {one(low['recall'])} (hari {low['day']}) sampai {one(high['recall'])} (hari {high['day']}), "
            f"dengan rerata {one(best['daily_recall'])}.")
-    p.table(["Hari", "Fraud", "TP", "FP", "FN", "Recall", "Prec."]*2,
+    p.table("Hasil pemeriksaan 250 pembayaran per hari",
+            ["Hari", "Fraud", "TP", "FP", "FN", "Recall", "Prec."]*2,
             [[v for r in pair for v in (r["day"], r["fraud"], r["tp"], r["fp"], r["fn"], one(r["recall"]), one(r["precision"]))]
              for pair in zip(days[:10], days[10:])], [7, 8, 7, 7, 7, 10, 10]*2, left=(0, 7))
     p.head("Recall dan precision menurut kapasitas")
     names = [q["quota"] for q in quota]
-    p.lines(names, [("Recall", [float(q["recall"]) for q in quota]), ("Precision", [float(q["precision"]) for q in quota])],
+    p.lines("Recall dan precision menurut kapasitas pemeriksaan", names, [("Recall", [float(q["recall"]) for q in quota]), ("Precision", [float(q["precision"]) for q in quota])],
             122, 0, .6, (0, .2, .4, .6), whole, "Pemeriksaan per hari (jarak antar titik tidak berskala)")
-    p.table(["Pemeriksaan per hari", "TP", "FP", "Recall", "Precision", "Precision tambahan"],
+    p.table("Pengaruh kapasitas pemeriksaan terhadap temuan fraud",
+            ["Pemeriksaan per hari", "TP", "FP", "Recall", "Precision", "Precision tambahan"],
             [[q["quota"], fmt(q["tp"]), fmt(q["fp"]), one(q["recall"]), one(q["precision"]), one(q["marginal_precision"])] for q in quota],
             [24, 12, 12, 14, 16, 22])
     p.head("Pertukaran antara memeriksa pembayaran sah dan melewatkan fraud")
@@ -247,7 +256,8 @@ def fraud_errors(c, d):
     for title, group in (("Alarm palsu", alarm), ("Fraud terlewat", missed)):
         r = group[0]
         p.head(f"{title}: event {r['event_id']}, hari {r['day']}, peringkat {fmt(r['rank'])}, peluang {fmt(100*float(r['probability']), 2)}%")
-        p.table(["Fitur", "Nilai", "Kontribusi"], [[x["feature"], fmt(x["value"]), signed(x["contribution"])] for x in group],
+        p.table(f"Kontribusi fitur pada kasus {title.lower()}",
+                ["Fitur", "Nilai", "Kontribusi"], [[x["feature"], fmt(x["value"]), signed(x["contribution"])] for x in group],
                 [50, 25, 25])
         v = {x["feature"]: x for x in group}
         if group is alarm:
@@ -277,7 +287,8 @@ def retail_method(c, d):
     p.para("Data memuat 1.000 produk di 32 cabang, yaitu 32.000 pasangan selama 156 pekan. Keempat pekan sasaran diramal sekaligus. Pada 3 November, "
            "penjualan 4 November belum diketahui sehingga tidak dipakai untuk meramal 11 November. Harga, diskon, pajangan dan acara "
            "cabang sudah direncanakan, sehingga boleh dipakai. id dan stok.csv tidak masuk model. [1]")
-    p.table(["Tahap", "Penjualan terakhir yang diketahui", "Pekan yang diramal"], [
+    p.table("Periode penjualan yang tersedia dan pekan sasaran",
+            ["Tahap", "Penjualan terakhir yang diketahui", "Pekan yang diramal"], [
         ["Memilih pengaturan", "Pekan 30 September 2024", "7, 14, 21, 28 Oktober"], ["Validasi", "Pekan 28 Oktober 2024", "4, 11, 18, 25 November"],
         ["Prediksi akhir", "Pekan 25 November 2024", "2, 9, 16, 23 Desember"]], [24, 40, 36], left=(0, 1, 2))
     p.head("Metrik utama")
@@ -288,7 +299,8 @@ def retail_method(c, d):
     p.para(f"Keterbatasan. Produk lambat hampir tidak terlihat dalam WAPE. Pada validasi, {fmt(miss['slow_pairs'])} pasangan lambat hanya menyumbang "
            f"{one(miss['slow_unit_share'])} unit. WAPE mereka {fmt(miss['slow_wape'], 1)}%, tetapi hampir tidak mengubah angka gabungan. MAE, RMSE dan bias karena itu juga dilaporkan.")
     p.head("Fitur")
-    p.wrapped(["Kelompok", "Isi", "Contoh"], [
+    p.wrapped("Kelompok fitur peramalan penjualan",
+              ["Kelompok", "Isi", "Contoh"], [
         ["Level (10)", "Rerata penjualan 4, 8, 26 dan 52 pekan setelah efek promo dikeluarkan, porsi pekan nol", "ratio_4, zero_13"],
         ["Agregat (4)", "Momentum produk di semua cabang, cabang, kategori, dan pekan sama tahun lalu", "product_momentum"],
         ["Rencana (7)", "Diskon, pajangan, acara, efek promo dan perubahan harga", "promo_effect"],
@@ -307,7 +319,8 @@ def retail_scores(c, d):
     r, scores, ablation = d["retail"], d["retail_scores"], d["ablation"]
     best, base = find(scores, model=r["best"]), find(scores, model="Rerata 4 pekan")
     p = Sheet(c, 8, "Tugas 2    /    Perbandingan model", "Hasil pada empat pekan November")
-    p.wrapped(["Model", "Fitur", "Pengaturan", "Baris latih", "Detik", "WAPE", "MAE", "RMSE", "Bias"],
+    p.wrapped("Perbandingan model peramalan pada validasi November",
+              ["Model", "Fitur", "Pengaturan", "Baris latih", "Detik", "WAPE", "MAE", "RMSE", "Bias"],
               [[x["model"], x["features"], x["setting"], fmt(x["train_rows"]) if x["train_rows"] != "0" else "-", fmt(x["train_seconds"], 1),
                 fmt(x["wape"], 2)+"%", fmt(x["mae"], 2), fmt(x["rmse"], 1), signed(x["bias"], 1)+"%"] for x in scores],
               [20, 7, 22, 12, 8, 10, 8, 8, 8])
@@ -324,7 +337,8 @@ def retail_scores(c, d):
     p.para(f"Apakah metrik lain mengubah pilihan? MAE selalu memberi urutan yang sama dengan WAPE karena pembaginya tetap. {change} "
            "WAPE tetap dipakai karena keputusan stok dibuat untuk ribuan produk, bukan untuk beberapa lonjakan.")
     p.head("Menghapus satu kelompok fitur")
-    p.table(["Kelompok yang dihapus", "Fitur tersisa", "WAPE", "Perubahan WAPE", "MAE"],
+    p.table("Perubahan galat setelah satu kelompok fitur dihapus",
+            ["Kelompok yang dihapus", "Fitur tersisa", "WAPE", "Perubahan WAPE", "MAE"],
             [[x["removed"].capitalize(), x["features"], fmt(x["wape"], 2)+"%", signed(x["wape_change"])+" poin", fmt(x["mae"], 2)] for x in ablation],
             [30, 16, 16, 22, 16])
     worst = top(ablation, "wape")
@@ -337,7 +351,8 @@ def retail_scores(c, d):
     p.head("Hasil tiap pekan")
     weeks = [x for x in d["slices"] if x["group"].startswith("Pekan ")]
     names = list(dict.fromkeys(x["group"] for x in weeks))
-    p.table(["Pekan", "Rerata unit", "WAPE "+r["best"], "WAPE rerata 4 pekan", "Bias "+r["best"]],
+    p.table("Galat peramalan per pekan pada November 2024",
+            ["Pekan", "Rerata unit", "WAPE "+r["best"], "WAPE rerata 4 pekan", "Bias "+r["best"]],
             [[n[6:], fmt(find(weeks, group=n, model=r["best"])["mean_unit"], 1), fmt(find(weeks, group=n, model=r["best"])["wape"], 1)+"%",
               fmt(find(weeks, group=n, model="Rerata 4 pekan")["wape"], 1)+"%", signed(find(weeks, group=n, model=r["best"])["bias"], 1)+"%"] for n in names],
             [20, 16, 21, 24, 19])
@@ -352,7 +367,8 @@ def retail_errors(c, d):
     p.para(f"Produk lambat adalah pasangan produk dan cabang dengan rerata paling banyak lima unit per pekan pada 52 pekan terakhir data latih. Ada {fmt(m['slow_pairs'])} "
            "pasangan. Batas ini ditetapkan tanpa melihat validasi. Baris promo memiliki diskon atau pajangan.")
     groups = ["Lambat", "Tidak lambat", "Promo", "Tanpa promo", "Lambat dan promo"]
-    p.table(["Kelompok", "Baris", "Rerata unit", "WAPE "+r["best"], "MAE", "Bias", "WAPE rerata 4 pekan"],
+    p.table("Galat menurut kecepatan penjualan dan status promosi",
+            ["Kelompok", "Baris", "Rerata unit", "WAPE "+r["best"], "MAE", "Bias", "WAPE rerata 4 pekan"],
             [[g, fmt(x["rows"]), fmt(x["mean_unit"], 1), fmt(x["wape"], 1)+"%", fmt(x["mae"], 2), signed(x["bias"], 1)+"%",
               fmt(find(slices, group=g, model="Rerata 4 pekan")["wape"], 1)+"%"] for g in groups for x in [find(slices, group=g, model=r["best"])]],
             [20, 12, 13, 18, 9, 11, 22])
@@ -368,12 +384,14 @@ def retail_errors(c, d):
            f"Satu persen baris dengan galat terbesar menyumbang {one(m['top1pct_share'])} galat.")
     p.head("Ramalan Desember dan risikonya")
     totals = r["test_week_totals"]
-    p.table(["Pekan", "2 Desember", "9 Desember", "16 Desember", "23 Desember"], [["Total ramalan (unit)", *[fmt(v) for v in totals]]], [28, 18, 18, 18, 18])
+    p.table("Total ramalan penjualan per pekan pada Desember 2024",
+            ["Pekan", "2 Desember", "9 Desember", "16 Desember", "23 Desember"], [["Total ramalan (unit)", *[fmt(v) for v in totals]]], [28, 18, 18, 18, 18])
     p.para("Model dilatih ulang sampai pekan 25 November dengan pengaturan yang sama. Penjualan tahun-tahun sebelumnya tinggi pada pekan ISO 47-51 dan turun pada pekan 52. "
            "Pekan 23 Desember 2024 adalah pekan 52, sehingga model meramal penurunan. Bila lonjakan mengikuti tanggal Natal dan bukan nomor pekan, "
            "ramalan pekan terakhir akan terlalu rendah. Dua tahun riwayat tidak cukup untuk memastikan salah satunya.")
     p.head("Latihan opsional: stok")
-    p.table(["Kebijakan", "Dipesan", "Biaya rerata", "Sisa unit", "Permintaan tak terpenuhi"],
+    p.table("Perbandingan kebijakan pemesanan stok",
+            ["Kebijakan", "Dipesan", "Biaya rerata", "Sisa unit", "Permintaan tak terpenuhi"],
             [[x["policy"], fmt(x["ordered_units"]), rupiah(x["cost_mean"]), fmt(x["leftover"]), fmt(x["unmet"])] for x in d["restock"]],
             [30, 15, 18, 14, 23])
     p.small("Satu pesanan karton penuh per pasangan, dikurangi stok awal. Biaya simpan Rp1.000 dan biaya kehabisan Rp4.000 per unit. Permintaan disimulasikan dari "
@@ -387,7 +405,8 @@ def segment_data(c, d):
     p.para("Penggabungan dimulai dari daftar pelanggan. Pesanan, sesi aplikasi dan ulasan diringkas terpisah per pelanggan, lalu digabung dengan left join. "
            "Dengan urutan ini satu pesanan tidak terhitung ganda karena pelanggan memiliki banyak sesi. [1]")
     names = dict(orders="Pesanan", paid_rp="Pembayaran (Rp)", sessions="Sesi", reviews="Ulasan")
-    p.table(["Hari", "Ukuran", "Sumber", "Setelah join", "Selisih", "Pelanggan berbeda"],
+    p.table("Rekonsiliasi data sebelum dan sesudah penggabungan",
+            ["Hari", "Ukuran", "Sumber", "Setelah join", "Selisih", "Pelanggan berbeda"],
             [[x["period"], names[x["metric"]], fmt(x["raw"]), fmt(x["joined"]), x["difference"], x["mismatched_customers"]]
              for x in checks if x["period"] in ("540", "630") and x["metric"] in names], [8, 22, 23, 23, 10, 18], left=(0, 1))
     e, l = profiles
@@ -397,7 +416,8 @@ def segment_data(c, d):
     p.para("Porsi seperti porsi voucher tidak stabil bila pesanannya sedikit. Nilainya ditarik ke rerata populasi dengan bobot setara lima pesanan. Pelanggan dengan satu pesanan bervoucher "
            "tidak langsung dianggap pemburu voucher.")
     p.head("Tiga set fitur")
-    p.wrapped(["Set", "Fitur", "Isi"], [
+    p.wrapped("Kelompok fitur untuk segmentasi pelanggan",
+              ["Set", "Fitur", "Isi"], [
         ["RFM", 3, "Hari sejak pesanan terakhir, jumlah pesanan, total belanja."],
         ["Lengkap", d["full_inputs"], "Seluruh agregat intensitas, tren, diskon, aplikasi dan ulasan setelah fitur kembar dibuang."],
         ["Kebiasaan", len(d["habit_names"]), "Tujuh fitur aktivitas dan 16 fitur kebiasaan dari empat sumber. Pesanan: kategori favorit, jam, harga, unit, voucher, COD. Aplikasi: keranjang, wishlist, berbagi, lama sesi. Ulasan: bintang dan frekuensi. Daftar pelanggan: umur akun."]],
@@ -414,8 +434,8 @@ def segment_data(c, d):
 def segment_metric(c, d):
     s, runs = d["segment"], d["experiments"]
     p = Sheet(c, 11, "Tugas 3    /    Metrik dan perbandingan", "Segmen dinilai dari perilaku 90 hari berikutnya")
-    p.head("Metrik utama: R2 masa depan gabungan")
-    p.para("Konfigurasi dipilih dari segmen hari 1-450 dan perilaku hari 451-540. Hari 541-630 baru dibuka setelah pilihan dikunci (lihat bagian validasi waktu). R2 dihitung untuk dua kelompok hasil, lalu dirata-ratakan. "
+    p.head("Metrik utama: R² masa depan gabungan")
+    p.para("Konfigurasi dipilih dari segmen hari 1-450 dan perilaku hari 451-540. Hari 541-630 baru dibuka setelah pilihan dikunci (lihat bagian validasi waktu). R² dihitung untuk dua kelompok hasil, lalu dirata-ratakan. "
            "(1) Belanja: log(1+x) jumlah pesanan, pembayaran dan hari belanja untuk semua pelanggan. "
            f"(2) Kebiasaan: porsi voucher, harga, jam belanja dan porsi kategori favorit untuk {fmt(s['selection']['habit_customers'])} pelanggan dengan minimal tiga pesanan.")
     p.para("Ramalan tiap pelanggan adalah rerata segmennya. Rerata dipelajari pada separuh pelanggan dan diuji pada separuh lain, lalu ditukar.")
@@ -427,7 +447,8 @@ def segment_metric(c, d):
             part = [x for x in runs if (x["feature_set"], x["method"], x["algorithm"]) == (*key[:2], algorithm) and x["k"] in ("4", "8", "12")]
             x = top(part, "score")
             table.append([key[0], key[1], key[2], algorithm, *[fmt(find(part, k=k)["score"], 3) for k in ("4", "8", "12")], fmt(x["r2_spending"], 3), fmt(x["r2_habits"], 3), fmt(x["silhouette"], 2), fmt(x["seconds"], 1)])
-    p.table(["Fitur", "Ruang", "Dim.", "Algoritme", "k=4", "k=8", "k=12", "Belanja", "Kebiasaan", "Silh.", "Detik"], table,
+    p.table("Perbandingan fitur, representasi, dan algoritme pengelompokan",
+            ["Fitur", "Ruang", "Dim.", "Algoritme", "k=4", "k=8", "k=12", "Belanja", "Kebiasaan", "Silh.", "Detik"], table,
             [12, 11, 7, 12, 8, 8, 8, 10, 12, 8, 8], left=(0, 1, 3))
     p.small(f"Dinilai pada {fmt(s['sample'])} dari {fmt(s['selection']['customers'])} pelanggan hari 450, acak dan sama untuk semua. GMM dilatih pada 20.000 dan Ward pada 6.000 di antaranya. Belanja, kebiasaan, silhouette dan detik berasal dari k terbaik pada baris itu. "
             f"Perangkat: {HARDWARE}. [3, 4]")
@@ -447,19 +468,20 @@ def segment_count(c, d):
     p = Sheet(c, 12, "Tugas 3    /    Jumlah segmen dan stabilitas", f"Mengapa {s['k']} segmen")
     p.para(f"Resep terbaik ({s['feature_set']}, {s['method']}, {s['algorithm']}) diulang untuk k = {counts[0]['k']} sampai {counts[-1]['k']}. Untuk tiap k, delapan model dilatih pada delapan subsampel acak yang masing-masing berisi separuh pelanggan. Setiap model lalu memberi label pada semua {fmt(s['selection']['customers'])} pelanggan hari 450, "
            "sehingga ada 28 pasangan hasil yang dapat dibandingkan. Nomor segmen tidak berpengaruh.")
-    p.table(["k", "R2 masa depan", "Belanja", "Kebiasaan", "Silhouette", "Segmen terkecil", "ARI rerata", "ARI terendah", "Tetap bersama"],
+    p.table("Kinerja dan stabilitas menurut jumlah segmen",
+            ["k", "R² masa depan", "Belanja", "Kebiasaan", "Silhouette", "Segmen terkecil", "ARI rerata", "ARI terendah", "Tetap bersama"],
             [[x["k"], fmt(x["score"], 3), fmt(x["r2_spending"], 3), fmt(x["r2_habits"], 3), fmt(x["silhouette"], 3), one(x["smallest"]), fmt(x["ari"], 3), fmt(x["ari_min"], 3), one(x["together"])] for x in counts],
             [5, 13, 9, 11, 11, 15, 11, 13, 14])
     p.head("Stabilitas menurut jumlah segmen")
-    p.lines([x["k"] for x in counts], [("ARI rerata", [float(x["ari"]) for x in counts]), ("ARI terendah", [float(x["ari_min"]) for x in counts]),
-                                       ("R2 masa depan", [float(x["score"]) for x in counts])], 100, 0, 1, (0, .2, .4, .6, .8, 1), lambda v: fmt(v, 1), "Jumlah segmen")
+    p.lines("Stabilitas segmen dan R² menurut jumlah kelompok", [x["k"] for x in counts], [("ARI rerata", [float(x["ari"]) for x in counts]), ("ARI terendah", [float(x["ari_min"]) for x in counts]),
+                                       ("R² masa depan", [float(x["score"]) for x in counts])], 100, 0, 1, (0, .2, .4, .6, .8, 1), lambda v: fmt(v, 1), "Jumlah segmen")
     p.head("Aturan pemilihan")
     failed = [x["k"] for x in counts if float(x["ari_min"]) < d["min_stability"]]
     higher = [x for x in counts if int(x["k"]) > s["k"]]
-    p.para(f"Pilih R2 masa depan tertinggi di antara k yang ARI terendahnya minimal {fmt(d['min_stability'], 2)} dan segmen terkecilnya minimal 2% pelanggan. Batas atas {counts[-1]['k']} menjaga jumlah kampanye. Hasilnya k = {s['k']}. "
+    p.para(f"Pilih R² masa depan tertinggi di antara k yang ARI terendahnya minimal {fmt(d['min_stability'], 2)} dan segmen terkecilnya minimal 2% pelanggan. Batas atas {counts[-1]['k']} menjaga jumlah kampanye. Hasilnya k = {s['k']}. "
            + (f"k = {' dan '.join(filter(None, [', '.join(failed[:-1]), failed[-1]]))} gugur karena pembagiannya berganti antar subsampel." if failed else "")
-           + (f" k = {higher[-1]['k']} memberi R2 {fmt(higher[-1]['score'], 3)}, tetapi ARI terendahnya hanya {fmt(higher[-1]['ari_min'], 3)}." if higher else ""))
-    p.para("Riwayat. Pada versi pertama, resep, fitur dan k dipilih langsung dengan hasil hari 541-630 (12 segmen, R2 0,257). Setelah ditinjau Habibie, pemilihan diulang seluruhnya dengan data sampai hari 540. Batas ARI, batas atas k dan daftar fitur "
+           + (f" k = {higher[-1]['k']} memberi R² {fmt(higher[-1]['score'], 3)}, tetapi ARI terendahnya hanya {fmt(higher[-1]['ari_min'], 3)}." if higher else ""))
+    p.para("Riwayat. Pada versi pertama, resep, fitur dan k dipilih langsung dengan hasil hari 541-630 (12 segmen, R² 0,257). Setelah ditinjau Habibie, pemilihan diulang seluruhnya dengan data sampai hari 540. Batas ARI, batas atas k dan daftar fitur "
            "tetap dari versi pertama. Karena itu hari 541-630 bukan data yang sepenuhnya baru bagi kelompok, walau tidak lagi dipakai memilih.")
     p.para(f"Pilihan yang terkunci diulang pada {fmt(477031)} pelanggan hari 540. ARI rerata {fmt(s['ari'], 3)}, terendah {fmt(s['ari_min'], 3)}, dan dua pelanggan dalam satu segmen tetap bersama pada {one(s['together'])} kasus. ARI 1 berarti identik, 0 setara acak.")
     p.head("Bagaimana setiap pelanggan mendapat segmen")
@@ -473,13 +495,15 @@ def segment_time(c, d):
     named = {x["cluster"]: x for x in d["segments"]}
     p = Sheet(c, 13, "Tugas 3    /    Validasi waktu", "Apakah segmen hari 540 berguna 90 hari kemudian?")
     a, b = s["score"], s["rfm"]
-    p.table(["Semua 477.031 pelanggan", "Gabungan", "Belanja", "Kebiasaan", "Pesanan", "Pembayaran", "Hari belanja"],
+    p.table("Perbandingan hasil segmentasi dengan model RFM",
+            ["Semua 477.031 pelanggan", "Gabungan", "Belanja", "Kebiasaan", "Pesanan", "Pembayaran", "Hari belanja"],
             [["Segmen terpilih", *[fmt(a[k], 3) for k in ("score", "r2_spending", "r2_habits", "r2_orders", "r2_paid_rp", "r2_order_days")]],
              [f"RFM, KMeans k={s['k']}", *[fmt(b[k], 3) for k in ("score", "r2_spending", "r2_habits", "r2_orders", "r2_paid_rp", "r2_order_days")]]],
             [30, 12, 11, 12, 11, 13, 14])
     p.head("Hasil hari 541-630 menurut segmen yang dibentuk pada hari 540")
     order = sorted(future, key=lambda x: -float(x["paid"]))
-    p.table(["Segmen", "Pelanggan", "Pesanan", "Belanja", "Hari belanja", "Masih memesan", "Tetap di segmen"],
+    p.table("Perilaku pelanggan pada hari 541–630 menurut segmen",
+            ["Segmen", "Pelanggan", "Pesanan", "Belanja", "Hari belanja", "Masih memesan", "Tetap di segmen"],
             [[named[x["cluster"]]["name"], fmt(x["customers"]), fmt(x["orders"], 2), rupiah(x["paid"]), fmt(x["days"], 2), one(x["active"]), whole(find(moves, cluster=x["cluster"])["frozen_same"])] for x in order],
             [25, 13, 11, 16, 14, 16, 17])
     first, last = order[0], order[-1]
@@ -492,14 +516,14 @@ def segment_time(c, d):
            f"Aturannya tidak berubah, jadi {whole(1-drift['frozen_same'])} lainnya berpindah karena data mereka berubah. Paling jarang bertahan adalah {named[loose['cluster']]['name'].lower()} ({whole(loose['frozen_same'])}).")
     p.para(f"Untuk cluster.csv, semua 500.000 pelanggan dikelompokkan ulang dari hari 1-630 dengan pusat hari 540 sebagai titik awal agar arti segmen tetap sama. Hasilnya sama dengan model beku pada {whole(drift['agree'])} pelanggan. Dengan model ini {whole(drift['same'])} pelanggan lama tetap di segmennya.")
     t = s["trend"]
-    p.para(f"Fitur tren pesanan tidak dipakai demi kestabilan, bukan demi skor. Pada data sampai hari 540, R2 hampir sama tanpa tren ({fmt(t['without']['score'], 3)}) dan dengan tren ({fmt(t['with']['score'], 3)}). Namun, pelanggan yang tetap di segmennya dari hari 450 ke 540 turun dari {whole(t['without']['same'])} menjadi {whole(t['with']['same'])}. "
+    p.para(f"Fitur tren pesanan tidak dipakai demi kestabilan, bukan demi skor. Pada data sampai hari 540, R² hampir sama tanpa tren ({fmt(t['without']['score'], 3)}) dan dengan tren ({fmt(t['with']['score'], 3)}). Namun, pelanggan yang tetap di segmennya dari hari 450 ke 540 turun dari {whole(t['without']['same'])} menjadi {whole(t['with']['same'])}. "
            "Pada pelanggan yang jarang memesan, tren 90 hari lebih banyak berisi kebetulan.")
     p.head("Yang dapat luput dari metrik ini")
     pairs = [(abs(float(x["orders"])-float(y["orders"])), x, y) for i, x in enumerate(future) for y in future[i+1:]
              if named[x["cluster"]]["action"] != named[y["cluster"]]["action"]]
     _, x, y = min(pairs, key=lambda t: t[0])
     nx, ny = named[x["cluster"]], named[y["cluster"]]
-    p.para(f"R2 mengukur kemiripan perilaku, bukan tanggapan terhadap tawaran. {nx['name']} dan {ny['name'].lower()} memesan hampir sama banyak ({fmt(x['orders'], 2)} dan {fmt(y['orders'], 2)}), tetapi tindakannya berbeda "
+    p.para(f"R² mengukur kemiripan perilaku, bukan tanggapan terhadap tawaran. {nx['name']} dan {ny['name'].lower()} memesan hampir sama banyak ({fmt(x['orders'], 2)} dan {fmt(y['orders'], 2)}), tetapi tindakannya berbeda "
            f"({nx['action'].lower()} dan {ny['action'].lower()}). Data ini tidak memuat pelanggan yang diberi tawaran secara acak, sehingga manfaat tindakan harus diuji.")
     p.finish()
 
@@ -516,14 +540,16 @@ def segment_actions(c, d):
             name, show = MEASURES[key]
             texts.append(f"{name} {show(prof[x['cluster']][key])} ({show(everyone[key])})")
         rows.append([x["cluster"], x["name"], f"{fmt(x['customers'])} ({one(float(x['customers'])/500000)})", "; ".join(texts), f"{x['action']}: {x['detail'][0].lower()}{x['detail'][1:]}", fmt(100*float(x["detectable"]), 1)])
-    p.wrapped(["No", "Segmen", "Pelanggan", "Pembeda (populasi)", "Tindakan yang diuji", "Beda"], rows, [5, 15, 13, 30, 32, 7])
+    p.wrapped("Profil pelanggan dan usulan tindakan untuk setiap segmen",
+              ["No", "Segmen", "Pelanggan", "Pembeda (populasi)", "Tindakan yang diuji", "Beda"], rows, [5, 15, 13, 30, 32, 7])
     p.small("Angka dalam kurung adalah nilai populasi. Porsi memakai rerata, ukuran lain median. Porsi kategori favorit sudah ditarik ke rerata. "
             "Beda adalah selisih porsi pelanggan aktif (poin persen) yang dapat dideteksi.")
     p.head("Dua segmen yang serupa menurut RFM")
     a, b = (str(v) for v in s["twins"])
     name = {x["cluster"]: x["name"] for x in named}
     keys = ["recency", "orders_30d", "spend_30d", "night_share", "voucher_share", "avg_units", "cart_view_ratio"]
-    p.table(["Segmen", *["Recency", "Pesanan/30h", "Belanja/30h", "Malam", "Voucher", "Unit", "Keranjang"]],
+    p.table("Perbandingan dua segmen dengan karakteristik RFM yang serupa",
+            ["Segmen", *["Recency", "Pesanan/30h", "Belanja/30h", "Malam", "Voucher", "Unit", "Keranjang"]],
             [[name[i], *[MEASURES[k][1](prof[i][k]) for k in keys]] for i in (a, b)], [22, 10, 13, 15, 9, 10, 8, 12])
     p.head("Rancangan uji")
     p.para("Di tiap segmen, acak pelanggan menjadi dua bagian sama besar. Satu bagian menerima tindakan, bagian lain tidak. Setelah 90 hari, bandingkan porsi yang memesan dan belanja bersih setelah diskon. "
@@ -539,7 +565,8 @@ def closing(c, d):
     p.para(f"Letakkan tiga ZIP dosen di ../datasets dan pasang code/requirements.txt pada Python {v['python']}. Perintah ini menjalankan tes, membuat fitur, melatih semua model, memeriksa tiga CSV terhadap template, lalu membuat tabel dan laporan ini. "
            f"Seed utama 42. Perangkat acuan: {HARDWARE}. LightGBM {v['lightgbm']}, scikit-learn {v['sklearn']}, Polars {v['polars']}, NumPy {v['numpy']}, umap-learn {v['umap']}. Perangkat lain dapat memberi selisih kecil karena urutan operasi pecahan. Menit di bawah adalah waktu jam dinding, termasuk saat laptop dipakai atau standby.")
     if d["timing"]:
-        p.table(["Tahap", "Menit", "Puncak RAM"], [[x["name"], fmt(x["seconds"]/60, 1), (fmt(x["peak_gb"], 1)+" GB") if x.get("peak_gb") else "-"] for x in d["timing"]], [50, 25, 25])
+        p.table("Waktu pemrosesan dan penggunaan memori",
+                ["Tahap", "Menit", "Puncak RAM"], [[x["name"], fmt(x["seconds"]/60, 1), (fmt(x["peak_gb"], 1)+" GB") if x.get("peak_gb") else "-"] for x in d["timing"]], [50, 25, 25])
     p.head("Keterbatasan yang tersisa")
     p.para("Validasi Tugas 1 dan 2 dipakai untuk memilih model, sehingga skornya sedikit optimistis. Hari 541-630 pada Tugas 3 pernah terlihat saat pengembangan versi pertama. Selisih antar model fraud terbaik kecil. Ramalan Desember bergantung pada dua tahun riwayat. "
            "Tindakan segmen adalah usulan yang belum diuji pada pelanggan.")

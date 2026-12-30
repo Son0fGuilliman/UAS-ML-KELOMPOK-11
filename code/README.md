@@ -50,7 +50,9 @@ UAS/
   hasil_kelompok/                dibuat program, model dan hasil akhir
 ```
 
-Laporan A4 memakai Times New Roman 12 pt, spasi 1,5 (18 pt) dan warna hitam putih. Generator membaca `times.ttf` dan `timesbd.ttf` dari folder font Windows. Bila font terpasang di tempat lain, atur `UAS_FONT_DIR` ke folder berisi kedua berkas tersebut sebelum menjalankan pipeline. Contoh di PowerShell adalah `$env:UAS_FONT_DIR = 'D:\Fonts'`. Berkas font tidak disertakan dalam repo.
+Laporan memakai kertas A4 dengan margin 2,54 cm, Times New Roman 11 pt untuk isi dan 9,5 pt untuk tabel. Judul bab berukuran 14 pt dan subbab 12 pt. Generator membuat sampul dengan [logo Universitas Telkom](telkom-university.png) dari contoh sampul kelompok, lalu menyusun daftar isi dan nomor halaman secara otomatis. Teks, tabel, dan grafik dicetak hitam putih.
+
+Generator membaca `times.ttf`, `timesbd.ttf`, dan `timesi.ttf` dari folder font Windows. Bila font terpasang di tempat lain, atur `UAS_FONT_DIR` ke folder berisi ketiga berkas tersebut sebelum menjalankan pipeline. Contoh di PowerShell adalah `$env:UAS_FONT_DIR = 'D:\Fonts'`. Berkas font tidak disertakan dalam repo.
 
 Pasang paket dari root repo.
 
