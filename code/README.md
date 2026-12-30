@@ -1,6 +1,68 @@
 # UAS Machine Learning 2026 | Kelompok 11
 
-Bagian Muhammad Habibie Rabbani mencakup audit, fitur dan pembanding LightGBM untuk Tugas 1 serta agregasi, RFM, PCA dan UMAP untuk Tugas 3. [Draf laporan](../laporan.pdf) memuat hasil bagian ini. [Catatan kontribusi](../kontribusi.md) membedakan hasil yang sudah tersedia dan pekerjaan kelompok yang masih terbuka.
+[Laporan kelompok](../laporan.pdf) memuat ketiga tugas. [Catatan kontribusi](../kontribusi.md) memisahkan pekerjaan tiap anggota. Muhammad Habibie Rabbani mengerjakan audit, fitur dan pembanding LightGBM Tugas 1 serta agregasi, RFM, PCA dan UMAP Tugas 3. Azmi Aziz syah Putra mengerjakan classifier kedua dan prediksi akhir Tugas 1, seluruh Tugas 2, serta clustering dan validasi segmen Tugas 3.
+
+## Satu perintah untuk seluruh hasil kelompok
+
+Gunakan Python 3.13.0 64-bit. Unduh tiga ZIP dari [folder resmi dosen](https://drive.google.com/drive/folders/1iy1oe_iGcjw2rQ1GBoK1_aaYVmHoM3J4) dan biarkan tetap terkompresi.
+
+```text
+UAS/
+  datasets/
+    Fraud_Mahasiswa.zip
+    Ritel_Mahasiswa.zip
+    Segmentasi_Mahasiswa.zip
+  UAS-ML-KELOMPOK-11/            repo ini
+  hasil_habibie/                 dibuat program, fitur tahap 0-6
+  hasil_kelompok/                dibuat program, model dan hasil akhir
+```
+
+Pasang paket dari root repo.
+
+```powershell
+python -m venv ..\.venv-check
+..\.venv-check\Scripts\python.exe -m pip install -r code\requirements.txt
+```
+
+Jalankan semuanya.
+
+```powershell
+..\.venv-check\Scripts\python.exe -B code\run_kelompok.py
+```
+
+Perintah ini menjalankan tes, membangun fitur, melatih semua model, memeriksa tiga CSV terhadap template dosen, lalu memperbarui `prediksi_klasifikasi.csv`, `prediksi_regresi.csv`, `cluster.csv`, `laporan.pdf` dan tabel di [hasil_kelompok](hasil_kelompok). Tahap berjalan berurutan agar cukup dengan RAM 16 GB. Tidak perlu GPU. Sediakan 10 GB ruang disk karena matriks Fraud disimpan sementara di `hasil_kelompok/fraud/cache`. Folder itu boleh dihapus setelah selesai.
+
+| Argumen | Kegunaan |
+|---|---|
+| `--reuse` | Pakai `hasil_habibie` yang sudah lulus. Hanya melatih ulang model kelompok. |
+| `--no-copy` | Jangan mengubah CSV dan laporan di repo. |
+| `--data`, `--habibie`, `--out` | Lokasi ZIP, fitur dan hasil. |
+
+Seed utama 42. Ulangan stabilitas segmen memakai seed 42 sampai 49. Lihat [pipeline.json](hasil_kelompok/pipeline.json) untuk waktu tiap tahap dan mesin yang dipakai.
+
+Jalan bersih pada 30 Desember 2026 memerlukan 88 menit di laptop yang juga dipakai untuk pekerjaan lain dan sempat standby. Jalan 29 Desember, sebelum revisi Tugas 3, memerlukan 71 menit. Waktu per model karena itu hanya perkiraan. Kedua CSV prediksi sama byte demi byte pada semua jalan di laptop yang sama. Pada `cluster.csv`, 3 dari 500.000 pelanggan berbeda antara dua jalan bersih 30 Desember. Label KMeans sedikit bergantung pada urutan penjumlahan pecahan antar-thread CPU.
+
+### Modul pemodelan
+
+| Berkas | Isi |
+|---|---|
+| [fraud_models.py](fraud_models.py) | Regresi logistik, LightGBM dengan semua fraud latih, gabungan keduanya, simulasi kuota, refit dan prediksi uji. |
+| [retail_features.py](retail_features.py) | Fitur dari satu titik asal. Penjualan setelah titik asal tidak pernah dibaca. |
+| [retail_models.py](retail_models.py) | Pembanding rata-rata empat pekan, Ridge, LightGBM, ablasi, analisis kesalahan, refit dan simulasi stok. |
+| [segment_habits.py](segment_habits.py) | Kebiasaan kategori, jam, harga dan cara bayar. |
+| [segment_past.py](segment_past.py) | Snapshot hari 1-450 dan hasil hari 451-540, dicocokkan per pelanggan dengan tabel hari 540. |
+| [segment_models.py](segment_models.py) | Tiga algoritme pada sembilan representasi dan stabilitas, dipilih dengan data sampai hari 540 dan dikunci di `selection.json`. Lalu penilaian hari 541-630, perpindahan dengan model beku dan `cluster.csv`. |
+| [segment_actions.py](segment_actions.py) | Nama, tindakan dan rancangan uji tiap segmen. |
+| [group_report.py](group_report.py), [report_kit.py](report_kit.py) | Laporan PDF. Angka dibaca dari tabel hasil. |
+| [test_models.py](test_models.py) | Uji batas waktu, metrik dan koreksi peluang. |
+
+Model tersimpan berada di `hasil_kelompok/fraud/` dan `hasil_kelompok/retail/` setelah perintah selesai. Latih ulang dengan perintah yang sama.
+
+---
+
+# Bagian tahap 0 sampai 6
+
+Dokumentasi di bawah ditulis Habibie untuk pipeline fitur. Perintah kelompok di atas sudah menjalankan semuanya.
 
 ## Reproduksi dari environment bersih
 
@@ -75,7 +137,7 @@ print(len(customer_ids), Z.shape)
 
 - Fraud mendukung `A`, `B`, `B-kecil`, `B-besar` dan periode `train`, `validation`, `test`. Pembaca mengembalikan semua baris jika iterasi diteruskan. Pembanding tahap 3 menggunakan sampel latih tersendiri. Simpan `meta["event_id"]` untuk pencocokan. Gunakan uji hanya setelah desain akhir dikunci. Untuk regresi logistik, pelajari imputasi dan standardisasi dari latih.
 - Segmentasi mendukung hari 540 atau 630, set `rfm` atau `full`, metode `scaled`, `pca` atau `umap`. Fit clustering pada matriks tanpa ID. Gunakan ID untuk menghubungkan label dengan profil dan evaluasi. Hari 630 dipakai untuk pembangunan ulang akhir.
-- Tim masih perlu menyatukan classifier kedua, Tugas 2, clustering, validasi segmen dan tiga CSV dengan perintah kelompok. Isi akhir root pada main harus berupa `code/`, `laporan.pdf`, `kontribusi.md`, `prediksi_klasifikasi.csv`, `prediksi_regresi.csv` dan `cluster.csv`. Periksa ID terhadap template masing-masing sebelum pengumpulan. Simpan ZIP, Parquet, environment, log mentah dan model lokal di luar Git.
+- Classifier kedua, Tugas 2, clustering, validasi segmen dan tiga CSV dibuat oleh `run_kelompok.py`. Isi akhir root pada main harus berupa `code/`, `laporan.pdf`, `kontribusi.md`, `prediksi_klasifikasi.csv`, `prediksi_regresi.csv` dan `cluster.csv`. Periksa ID terhadap template masing-masing sebelum pengumpulan. Simpan ZIP, Parquet, environment, log mentah dan model lokal di luar Git.
 
 ## Menjalankan tahap secara terpisah
 

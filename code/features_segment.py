@@ -106,7 +106,7 @@ def recent_months(tmp, last, kind, fields):
 
 def build_features(cutoff_day, customers, tmp, reviews):
     """Hanya ringkasan melalui cutoff, sebelum scaling dan reduksi dimensi tahap 5."""
-    require(cutoff_day in (540, 630), "Gunakan 540 atau 630")
+    require(cutoff_day in (450, 540, 630), "Gunakan 450, 540 atau 630")
     last = cutoff_day//30
     base = customers.filter(pl.col("signup_day") <= cutoff_day).with_columns(
         (cutoff_day-pl.col("signup_day")+1).cast(pl.Int32).alias("observed_days"))

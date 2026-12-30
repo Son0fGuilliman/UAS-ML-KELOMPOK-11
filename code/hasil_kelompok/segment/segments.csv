@@ -1,0 +1,11 @@
+cluster,name,customers,first,second,action,detail,active_90,detectable
+0,Pemburu voucher,67034,voucher_share,orders_30d,Voucher,Minimum belanja di atas nilai pesanan biasanya.,0.8385423922970944,0.00795851845519161
+1,Pembeli borongan,41515,avg_units,orders_30d,Rekomendasi produk,Paket isi banyak dari produk yang pernah dibeli.,0.8013743541322422,0.010965309315772375
+2,Setia satu kategori,64913,top_category_share,spend_30d,Rekomendasi produk,"Produk baru di kategori favorit, tanpa diskon.",0.8948871340831139,0.006741154136206212
+3,Belum pernah membeli,18191,no_orders,age_days,Voucher,Untuk pembelian pertama.,0.5049065566597912,0.0207591149021424
+4,Pembeli malam,27926,night_share,orders_30d,Pengingat,"Isi keranjang, dikirim sekitar pukul 21.00. Hampir setengah pesanan mereka terjadi pukul 21-03.",0.9076669112252385,0.00970120303595853
+5,Pembeli harga penuh,58627,voucher_share,cart_view_ratio,Pengingat,"Isi keranjang, dikirim sekitar pukul 17.00, tanpa voucher.",0.8573274657725621,0.008088774860519884
+6,Lama tidak aktif,96134,recency,sessions_30d,Tidak dihubungi,Hentikan pesan rutin. Hanya sampel uji yang tetap dikirimi.,0.4747217947860217,0.0090191123449358
+7,Pelanggan baru,24528,age_days,orders_30d,Rekomendasi produk,Produk terlaris dari kategori lain setelah pembelian pertama.,0.8436633168114228,0.012985898025694465
+8,Penjelajah aplikasi,63073,sessions_30d,orders_30d,Rekomendasi produk,Alternatif dari produk yang sering dilihat tetapi belum masuk keranjang.,0.6970681406775278,0.01024651959813197
+9,Pelanggan inti,38059,orders_30d,spend_30d,Tidak dihubungi,"Tanpa voucher. Mereka sudah membeli, sehingga diskon terutama memotong margin.",0.9624520664678313,0.005456848736746154

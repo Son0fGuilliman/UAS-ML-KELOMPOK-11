@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "seed": 42,
+  "python": "3.13.0",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "reused_features": false,
+  "steps": {
+    "fitur_habibie": {
+      "seconds": 1426.6,
+      "code": 0
+    },
+    "ritel": {
+      "seconds": 1996.7,
+      "code": 0,
+      "peak_gb": 1.9807395935058594
+    },
+    "fraud": {
+      "seconds": 1281.1,
+      "code": 0,
+      "peak_gb": 5.176368713378906
+    },
+    "segment": {
+      "seconds": 558.7,
+      "code": 0,
+      "peak_gb": 2.353076934814453
+    },
+    "laporan": {
+      "seconds": 17.5,
+      "code": 0
+    }
+  },
+  "files": [
+    {
+      "file": "prediksi_klasifikasi.csv",
+      "rows": 500000,
+      "unique_ids": 500000,
+      "min": 2.4870493434448795e-06,
+      "max": 0.8374581859066554,
+      "bytes": 14558972
+    },
+    {
+      "file": "prediksi_regresi.csv",
+      "rows": 128000,
+      "unique_ids": 128000,
+      "min": 0.4717,
+      "max": 2343.6696,
+      "bytes": 2147728
+    },
+    {
+      "file": "cluster.csv",
+      "rows": 500000,
+      "unique_ids": 500000,
+      "min": 0.0,
+      "max": 9.0,
+      "bytes": 4388915
+    }
+  ],
+  "seconds": 5281.8
+}

@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "best": {
+    "model": "Gabungan",
+    "feature_set": "B",
+    "features": 109,
+    "setting": "rerata log-odds",
+    "train_rows": 515915,
+    "train_seconds": 70.5,
+    "tp": 1574,
+    "fp": 3426,
+    "fn": 4069,
+    "precision": 0.3148,
+    "recall": 0.27892964735069997,
+    "daily_recall": 0.2792259149265815,
+    "ap": 0.20530933562709242
+  },
+  "amount": {
+    "recall_rp": 0.44486787199567446,
+    "missed_rp": 1581119000.0,
+    "median_caught": 452000.0,
+    "median_missed": 190000.0,
+    "largest_missed": {
+      "day": 172,
+      "event_id": 1392928,
+      "rank": 1505,
+      "amount_rp": 19106000.0,
+      "probability": 0.030133119233404854
+    }
+  },
+  "ceiling": 0.886053517632465,
+  "setting": "31 daun, laju 0,05",
+  "trees": 300,
+  "refit_rows": 580994,
+  "refit_seconds": 44.9,
+  "keep": 0.12,
+  "seed": 42,
+  "train_positives": 40445,
+  "test_mean": 0.011262898696092576,
+  "python": "3.13.0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "lightgbm": "4.7.0",
+  "seconds": 1261.1
+}

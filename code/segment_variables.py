@@ -26,7 +26,7 @@ def trend(key, age):
 
 def derive(data, cutoff):
     """Buat fitur terdefinisi. Nilai kosong untuk median diisi saat fit."""
-    require(cutoff in (540, 630), "Cutoff tidak didukung")
+    require(cutoff in (450, 540, 630), "Cutoff tidak didukung")
     require(not any(c.startswith("future_") for c in data.columns), "Ada kolom evaluasi")
     require(data[ID].n_unique() == data.height and not data[ID].null_count(), "Kunci salah")
     require(data["signup_day"].is_between(1, cutoff).all() and

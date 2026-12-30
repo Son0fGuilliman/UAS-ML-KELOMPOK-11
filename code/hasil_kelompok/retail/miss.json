@@ -1,0 +1,32 @@
+{
+  "week": "2024-11-25",
+  "branch": "C12",
+  "product": "P42140",
+  "category": "Hadiah",
+  "actual": 2114.0,
+  "forecast": 1308.9747383328993,
+  "baseline": 564.5,
+  "discount": 30.0,
+  "display": 0,
+  "event": 0,
+  "recent": [
+    1256.0,
+    281.0,
+    487.0,
+    565.0,
+    1035.0,
+    276.0,
+    548.0,
+    399.0
+  ],
+  "week_wape": 24.411894730292758,
+  "share_of_error": 0.0005472868946758758,
+  "top1pct_share": 0.1320045924809462,
+  "wape_without": 24.09659939125816,
+  "rmse_without": 23.66523076217775,
+  "slow_pairs": 3802,
+  "slow_wape": 57.48317566771776,
+  "slow_unit_share": 0.009664739945008391,
+  "zero_rows": 4579,
+  "zero_forecast_mean": 4.460964864197262
+}
