@@ -20,7 +20,7 @@ Dokumen kerja UAS Machine Learning 2026. Setiap anggota perlu meninjau catatan a
 
 OpenAI Codex membantu menyusun dan menjalankan Python, memeriksa hasil, menulis dokumentasi dan menyiapkan draf laporan. Angka berasal dari dua paket resmi dosen. Pemeriksaan otomatis membandingkan agregat dengan sumber, menghitung ulang riwayat pada 100 transaksi, memeriksa ID dan batas waktu, serta membandingkan hasil environment baru dengan proses per tahap. Rincian dan rujukan kode ada di [README](code/README.md).
 
-Pemeriksaan pribadi yang perlu dicatat setelah dilakukan mencakup pencocokan fitur dengan kamus dosen, penelusuran contoh antrean hari 163 serta pengecekan tabel PDF terhadap keluaran lokal. Status review pribadi masih terbuka.
+Peninjauan atas nama Habibie dilakukan pada PR #2, termasuk pemeriksaan kode, 49 tes, pencocokan tiga CSV dengan template dosen, rekonsiliasi snapshot hari 450 dan pemeriksaan laporan 15 halaman. Kedua revisi segmentasi diperiksa kembali sebelum persetujuan. [Bukti review Habibie](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/2#pullrequestreview-6561439163). Catatan kontribusi dicocokkan kembali dengan isi kedua PR pada audit akhir atas permintaan Habibie.
 
 ## Azmi Aziz syah Putra · 101032300216 · @Son0fGuilliman
 
@@ -45,10 +45,18 @@ Hasilnya diperiksa dengan cara berikut.
 - ID, jumlah baris, rentang nilai dan format tiga CSV diperiksa terhadap template dosen setiap kali pipeline berjalan.
 - Seluruh pipeline dijalankan dari environment baru. Laporan dan CSV di repo berasal dari proses itu.
 
-Pemeriksaan pribadi oleh Azmi atas kode, angka dan penjelasan di laporan masih terbuka dan perlu dicatat di bawah setelah dilakukan.
+Azmi mencatat pemeriksaan ulang bagian Habibie dan persetujuannya pada PR #1. Verifikasi mencakup SHA-256 ZIP, tes, skor Fraud, rekonsiliasi pelanggan dan kualitas representasi. [Bukti review Azmi](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/1#pullrequestreview-6543444610). Bagian kontribusi dan hasil pemodelan Azmi disampaikan melalui PR #2, lalu diperiksa dan disetujui dari akun Habibie.
 
 ## Peninjauan akhir
 
-- [ ] Habibie memeriksa isi dan tautan kontribusi.
-- [ ] Azmi memeriksa isi dan tautan kontribusi.
-- [ ] Kelompok memastikan semua PR yang diklaim telah digabung, fork sudah sinkron dan dosen memiliki akses.
+- [x] Bukti pekerjaan dan review Habibie tersedia pada PR #1 dan review PR #2.
+- [x] Bukti pekerjaan dan review Azmi tersedia pada PR #2 dan review PR #1.
+- [x] Isi dan tautan kontribusi dicocokkan dengan kedua PR pada audit akhir atas permintaan Habibie.
+- [x] PR #1 dan PR #2 telah digabung ke main repository kelompok.
+- [x] Fork Habibie dan main repository lokal disinkronkan dengan main kelompok.
+- [x] Repository kelompok, berkas pengumpulan dan kedua PR dapat diakses secara publik oleh dosen.
+- [ ] Azmi menyinkronkan main fork pribadinya dengan main kelompok.
+
+Peninjauan anggota dicatat berdasarkan aktivitas GitHub yang ditautkan di atas. Catatan ini membedakan pemeriksaan otomatis dan review yang dilakukan melalui akun anggota.
+
+Sinkronisasi fork Azmi masih memerlukan tindakan dari akun Azmi. Saat audit, akun mhabibier memiliki akses baca tanpa izin push pada fork Son0fGuilliman/UAS-ML-KELOMPOK-11. Dari halaman fork tersebut, Azmi dapat memilih Sync fork lalu Update branch.
