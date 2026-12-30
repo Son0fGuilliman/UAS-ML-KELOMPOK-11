@@ -17,6 +17,8 @@ UAS/
   hasil_kelompok/                dibuat program, model dan hasil akhir
 ```
 
+Laporan A4 memakai Times New Roman 12 pt, spasi 1,5 (18 pt) dan warna hitam putih. Generator membaca `times.ttf` dan `timesbd.ttf` dari folder font Windows. Bila font terpasang di tempat lain, atur `UAS_FONT_DIR` ke folder berisi kedua berkas tersebut sebelum menjalankan pipeline. Contoh di PowerShell adalah `$env:UAS_FONT_DIR = 'D:\Fonts'`. Berkas font tidak disertakan dalam repo.
+
 Pasang paket dari root repo.
 
 ```powershell
