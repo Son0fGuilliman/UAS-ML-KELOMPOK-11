@@ -1,6 +1,6 @@
 # Kontribusi kelompok 11
 
-Dokumen kerja UAS Machine Learning 2026. Setiap anggota perlu meninjau catatan akhir dan memastikan tautan PR yang sudah digabung sesuai dengan pekerjaannya.
+Setiap anggota perlu meninjau versi akhir catatan UAS Machine Learning 2026 ini dan memastikan pekerjaan serta tautan PR miliknya sesuai. Setelah perubahan terakhir digabung, kedua anggota perlu menyinkronkan kembali fork masing-masing.
 
 ## Muhammad Habibie Rabbani · 101032300005 · @mhabibier
 
@@ -12,13 +12,18 @@ Dokumen kerja UAS Machine Learning 2026. Setiap anggota perlu meninjau catatan a
 | 3 | Seleksi 75 fitur pada split internal, empat pembanding LightGBM dan antrean 250 per hari | `8681c9e` · [perbandingan validasi](code/hasil_tahap3/perbandingan_fraud.md) |
 | 4 | Agregasi tiga sumber, rekonsiliasi per pelanggan dan pemisahan kohor hari 540 | `3e00a41` · [bukti penggabungan](code/hasil_tahap4/checks.csv) |
 | 5 | RFM, 38 kandidat fitur, prapemrosesan, PCA dan UMAP | `4328536` · [kamus](code/hasil_tahap5/dictionary.csv) dan [evaluasi](code/hasil_tahap5/quality.csv) |
-| 6 | Integrasi, uji environment bersih, pembaca untuk tim, dokumentasi dan draf laporan | [perintah](code/README.md), [verifikasi](code/hasil_tahap6/verification.json) dan [draf laporan](laporan.pdf) |
+| 6 | Integrasi, uji environment bersih, pembaca untuk tim, dokumentasi dan draf laporan | [perintah](code/README.md), [verifikasi](code/hasil_tahap6/verification.json) dan [laporan akhir kelompok](laporan.pdf) |
+| Finalisasi | Menambahkan notebook untuk ketiga tugas, menguji mode pemeriksaan dan memperbarui petunjuk reproduksi | [notebook](code/UAS_Kelompok_11.ipynb) · [petunjuk](code/README.md#notebook-ketiga-tugas) · [PR finalisasi #4](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/4) |
 
 **Bukti kontribusi tahap 0–6** dapat ditinjau melalui [PR kelompok #1](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/1). PR ini memuat pekerjaan Habibie dari audit data hingga integrasi pipeline dan draf laporan.
 
+GitHub mencatat @mhabibier sebagai pembuka PR #1. Ada kesalahan penulisan alamat surel penulis pada [delapan commit awal](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/1/commits), sehingga saat audit profil GitHub belum terhubung dengan commit tersebut. Riwayat asli dipertahankan.
+
 ### Penggunaan AI dan pemeriksaan
 
-OpenAI Codex membantu menyusun dan menjalankan Python, memeriksa hasil, menulis dokumentasi dan menyiapkan draf laporan. Angka berasal dari dua paket resmi dosen. Pemeriksaan otomatis membandingkan agregat dengan sumber, menghitung ulang riwayat pada 100 transaksi, memeriksa ID dan batas waktu, serta membandingkan hasil environment baru dengan proses per tahap. Rincian dan rujukan kode ada di [README](code/README.md).
+OpenAI Codex membantu menyusun dan menjalankan Python, memeriksa hasil, menulis dokumentasi dan menyiapkan draf laporan. Angka untuk tahap 0–6 berasal dari paket Fraud dan Segmentasi resmi dosen. Pemeriksaan otomatis membandingkan agregat dengan sumber, menghitung ulang riwayat pada 100 transaksi, memeriksa ID dan batas waktu, serta membandingkan hasil environment baru dengan proses per tahap. Rincian dan rujukan kode ada di [README](code/README.md).
+
+Dalam pemeriksaan akhir, OpenAI Codex juga membantu menyusun [notebook kelompok](code/UAS_Kelompok_11.ipynb). Notebook dijalankan di Jupyter dalam mode pemeriksaan terhadap ketiga ZIP dosen dan hasil di repo. Pemeriksaan meliputi ID dan rentang nilai ketiga CSV, recall dari antrean harian, WAPE pembanding empat pekan serta jumlah pelanggan per segmen.
 
 Peninjauan atas nama Habibie dilakukan pada PR #2, termasuk pemeriksaan kode, 49 tes, pencocokan tiga CSV dengan template dosen, rekonsiliasi snapshot hari 450 dan pemeriksaan laporan 15 halaman. Kedua revisi segmentasi diperiksa kembali sebelum persetujuan. [Bukti review Habibie](https://github.com/telkom-ml-kelompok-11-2026/UAS-ML-KELOMPOK-11/pull/2#pullrequestreview-6561439163). Catatan kontribusi dicocokkan kembali dengan isi kedua PR pada audit akhir atas permintaan Habibie.
 
