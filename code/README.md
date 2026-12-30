@@ -42,6 +42,13 @@ Seed utama 42. Ulangan stabilitas segmen memakai seed 42 sampai 49. Lihat [pipel
 
 Jalan bersih pada 30 Desember 2026 memerlukan 88 menit di laptop yang juga dipakai untuk pekerjaan lain dan sempat standby. Jalan 29 Desember, sebelum revisi Tugas 3, memerlukan 71 menit. Waktu per model karena itu hanya perkiraan. Kedua CSV prediksi sama byte demi byte pada semua jalan di laptop yang sama. Pada `cluster.csv`, 3 dari 500.000 pelanggan berbeda antara dua jalan bersih 30 Desember. Label KMeans sedikit bergantung pada urutan penjumlahan pecahan antar-thread CPU.
 
+### Notebook ketiga tugas
+
+[UAS_Kelompok_11.ipynb](UAS_Kelompok_11.ipynb) memuat eksperimen yang diminta dalam `TUGAS.md` Fraud dan Ritel serta pemeriksaan Segmentasi. Gunakan tiga ZIP dengan susunan di atas. Buka notebook di Jupyter atau VS Code dari root repo atau folder `code/`. Untuk menyediakan kernel di lingkungan proyek, jalankan `..\.venv-check\Scripts\python.exe -m pip install ipykernel` dari root repo lalu pilih Python dari `.venv-check`. Perintah utama di atas tetap dapat dipakai tanpa Jupyter.
+
+- Untuk memeriksa hasil yang dikumpulkan, biarkan `LATIH_ULANG = False` dan pilih **Run All**. Notebook memeriksa setiap ID, menghitung recall dari antrean validasi, menghitung WAPE pembanding dari data asli dan mencocokkan ukuran segmen.
+- Untuk melatih ulang, atur `LATIH_ULANG = True` lalu pilih **Run All**. Notebook menjalankan `run_kelompok.py --no-copy` dengan lokasi data dan keluaran khusus. CSV, PDF dan tabel baru disimpan di folder `uas-run-*` di samping repo. Lokasi lengkap ditampilkan saat proses dimulai. Sediakan ruang penyimpanan untuk tiap proses.
+
 ### Modul pemodelan
 
 | Berkas | Isi |
@@ -407,7 +414,7 @@ Agregasikan setiap sumber perilaku sebelum menggabungkannya ke pelanggan. Simpan
 3. Seleksi internal dan perbandingan empat set dengan LightGBM pada validasi yang sama selesai.
 4. Agregasi dan rekonsiliasi seluruh sumber untuk hari 540 dan 630 selesai.
 5. RFM, fitur perilaku dan representasi berskala, PCA serta UMAP selesai.
-6. Pipeline, pembaca fitur, uji environment bersih, draf laporan dan catatan kontribusi sudah disiapkan. Review dan merge masih menunggu penataan repo.
+6. Pipeline, pembaca fitur, uji environment bersih, draf laporan dan catatan kontribusi sudah disiapkan. Kedua PR pemodelan dan integrasi telah ditinjau dan digabung ke `main` kelompok.
 
 ## Hasil tahap 0
 
